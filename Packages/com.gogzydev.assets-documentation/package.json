@@ -1,0 +1,9 @@
+{
+  "name": "com.gogzydev.assets-documentation",
+  "version": "0.0.0",
+  "displayName": "Assets Documentation",
+  "description": "",
+  "unity": "6000.6",
+  "license": "MIT",
+  "author": { "name": "GogzyDev", "url": "https://github.com/gogzydev" }
+}
