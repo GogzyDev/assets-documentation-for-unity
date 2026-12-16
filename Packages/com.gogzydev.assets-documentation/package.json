@@ -2,8 +2,11 @@
   "name": "com.gogzydev.assets-documentation",
   "version": "0.0.0",
   "displayName": "Assets Documentation",
-  "description": "",
+  "description": "Write Markdown documentation for assets, folders, scenes and prefabs, and the objects inside them, and read it in the editor where the asset is. Optionally export it as pages for a documentation site.",
   "unity": "6000.6",
   "license": "MIT",
-  "author": { "name": "GogzyDev", "url": "https://github.com/gogzydev" }
+  "documentationUrl": "https://gogzydev.github.io/assets-documentation-for-unity/",
+  "changelogUrl": "https://github.com/gogzydev/assets-documentation-for-unity/blob/main/Packages/com.gogzydev.assets-documentation/CHANGELOG.md",
+  "author": { "name": "GogzyDev", "url": "https://github.com/gogzydev" },
+  "keywords": ["documentation", "markdown", "assets", "docs"]
 }
