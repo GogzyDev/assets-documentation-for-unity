@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  unity:
+    name: Unity EditMode tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      checks: write # the test runner posts its results as a check
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/cache@v6
+        with:
+          path: Library
+          key: Library-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/packages-lock.json') }}
+          restore-keys: Library-
+
+      - name: Test
+        id: tests
+        uses: game-ci/unity-test-runner@v4
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          # Unity runs in a container that only receives the variables listed here. The project makes no
+          # player builds, so Unity must not add the Linux toolchain packages to the manifest.
+          GAME_CI_DOCKER_ENV: UNITY_DISABLE_LINUX_AUTO_TOOLCHAIN_INSTALLATION=1
+        with:
+          testMode: editmode
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+          checkName: Unity EditMode test results
+
+      - name: Check that Unity left the packages unchanged
+        run: git diff --exit-code -- Packages/
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: unity-test-results
+          path: artifacts
+          if-no-files-found: ignore
