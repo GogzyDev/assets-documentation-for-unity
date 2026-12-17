@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 132c3334358dd8e1d8e133ee62dd6dc4, type: 3}
+  m_Name: Night_1
+  m_EditorClassIdentifier: Lanternfall::Lanternfall.WaveConfig
+  m_Waves:
+  - Enemy: {fileID: 11400000, guid: dbdc68c169bf2e45e9cd9cf9ff75d8e2, type: 2}
+    Count: 4
+    Delay: 5
+  - Enemy: {fileID: 11400000, guid: f66fcd55e61cdbe7faeaae3f6e96fb6f, type: 2}
+    Count: 3
+    Delay: 30
+  - Enemy: {fileID: 11400000, guid: f66fcd55e61cdbe7faeaae3f6e96fb6f, type: 2}
+    Count: 5
+    Delay: 45
+  - Enemy: {fileID: 11400000, guid: d52645f6275a74cf69a46ba8531c16d9, type: 2}
+    Count: 1
+    Delay: 60
+  m_DawnSting: {fileID: 8300000, guid: d35b3429475ddd3e999b8cc0f2fd1cc3, type: 3}

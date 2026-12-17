@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4930be3bed75b8a4ba8d6cda5fae7d6, type: 3}
+  m_Name: Cave_Bat
+  m_EditorClassIdentifier: Lanternfall::Lanternfall.EnemyDefinition
+  m_DisplayName: Cave Bat
+  m_MaxHealth: 12
+  m_MoveSpeed: 6
+  m_Damage: 3
+  m_FearOfLight: 0.9
+  m_Resistances: []
+  m_Loot: {fileID: 0}
+  m_Prefab: {fileID: 5541684899999974935, guid: 766935d6184f1a4e899558b746a1d880, type: 3}

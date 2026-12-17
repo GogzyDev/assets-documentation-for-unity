@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5146c48fd670cb2b589bcaf30520e06f, type: 3}
+  m_Name: Health_Tonic
+  m_EditorClassIdentifier: Lanternfall::Lanternfall.ItemDefinition
+  m_DisplayName: Health Tonic
+  m_Icon: {fileID: -4728142823035910049, guid: 034e310c609c93c7382a556d40721484, type: 3}
+  m_Rarity: 1
+  m_StackSize: 5
+  m_Value: 15
+  m_Description: Restores 35 health over three seconds.

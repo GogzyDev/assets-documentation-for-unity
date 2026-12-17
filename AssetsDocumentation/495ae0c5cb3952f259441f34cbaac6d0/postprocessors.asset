@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &1
+MonoBehaviour:
+  m_ObjectHideFlags: 53
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6071312c638d45952a13b62a3b4eefb0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: AssetsDocumentation.Editor::AssetsDocumentation.PostprocessorFile
+  m_Lists:
+  - m_Key: asset
+    m_Postprocessors:
+    - rid: 9010607034716651825
+    - rid: 9010607034716651826
+  references:
+    version: 2
+    RefIds:
+    - rid: 9010607034716651825
+      type: {class: PrefabPostprocessor, ns: AssetsDocumentation, asm: AssetsDocumentation.Editor}
+      data:
+        m_Heading: Prefab
+        m_Overrides: 2
+        m_Nested: 1
+    - rid: 9010607034716651826
+      type: {class: ComponentsPostprocessor, ns: AssetsDocumentation, asm: AssetsDocumentation.Editor}
+      data:
+        m_Heading: Components
+        m_Transform: 0
+        m_Children: 0
+        m_HiddenNamespaces: []

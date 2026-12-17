@@ -27,6 +27,7 @@ Packages/com.gogzydev.assets-documentation/   the package
   Documentation~/                             user documentation, shipped with the package
   Samples/                                    becomes Samples~ in releases; keep the name Samples here
 Assets/TestFixtures/                          documented assets, scenes, prefabs and pages used by tests
+Assets/TestFixtures/Showcase/                 a small documented sample game, for trying features and screenshots
 .github/workflows/                            CI, release and docs workflows
 ```
 

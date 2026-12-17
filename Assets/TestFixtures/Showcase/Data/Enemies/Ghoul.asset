@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4930be3bed75b8a4ba8d6cda5fae7d6, type: 3}
+  m_Name: Ghoul
+  m_EditorClassIdentifier: Lanternfall::Lanternfall.EnemyDefinition
+  m_DisplayName: Ghoul
+  m_MaxHealth: 60
+  m_MoveSpeed: 3.2
+  m_Damage: 8
+  m_FearOfLight: 0.6
+  m_Resistances:
+  - Type: 2
+    Multiplier: 1.5
+  - Type: 3
+    Multiplier: 0.25
+  m_Loot: {fileID: 11400000, guid: 7c303590e90d4b37a8cf014600bafd8e, type: 2}
+  m_Prefab: {fileID: 8451492859833020424, guid: 1ee34afbcb351f070b37baed1c077bc3, type: 3}

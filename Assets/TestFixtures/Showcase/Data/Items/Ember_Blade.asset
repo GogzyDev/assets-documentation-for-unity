@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7ccb92191f1a611e8ac07a7971cc26d6, type: 3}
+  m_Name: Ember_Blade
+  m_EditorClassIdentifier: Lanternfall::Lanternfall.WeaponDefinition
+  m_DisplayName: Ember Blade
+  m_Icon: {fileID: -1680778772492704134, guid: 034e310c609c93c7382a556d40721484, type: 3}
+  m_Rarity: 3
+  m_StackSize: 1
+  m_Value: 400
+  m_Description: Forged in the chapel brazier. Ghouls burn where it cuts.
+  m_Damage: 18
+  m_AttackRate: 0.9
+  m_DamageType: 2
+  m_AttackAnimation: {fileID: 7400000, guid: 4972d51824893e39c9490458f1bbe8ba, type: 2}

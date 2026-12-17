@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &1
+MonoBehaviour:
+  m_ObjectHideFlags: 53
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6071312c638d45952a13b62a3b4eefb0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: AssetsDocumentation.Editor::AssetsDocumentation.PostprocessorFile
+  m_Lists:
+  - m_Key: asset
+    m_Postprocessors:
+    - rid: 9010607034716651793
+  references:
+    version: 2
+    RefIds:
+    - rid: 9010607034716651793
+      type: {class: SerializedFieldsPostprocessor, ns: AssetsDocumentation, asm: AssetsDocumentation.Editor}
+      data:
+        m_Heading: Fields
+        m_Component:
+          m_Type: 
+          m_FileId: 0
+        m_Values: 0
+        m_Fields: []

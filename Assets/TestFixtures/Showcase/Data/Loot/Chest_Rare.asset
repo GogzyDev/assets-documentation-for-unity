@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 84cb9fd65f95c2f348ba21564f93883e, type: 3}
+  m_Name: Chest_Rare
+  m_EditorClassIdentifier: Lanternfall::Lanternfall.LootTable
+  m_Rolls: {x: 2, y: 3}
+  m_Entries:
+  - Item: {fileID: 11400000, guid: 98e85ea203d6280f69bcbc590d950413, type: 2}
+    Min: 20
+    Max: 40
+    Weight: 4
+  - Item: {fileID: 11400000, guid: 9693d2acdc1ccbaad9cb7d8463da338c, type: 2}
+    Min: 1
+    Max: 2
+    Weight: 3
+  - Item: {fileID: 11400000, guid: 183a03aa47f7c7ede888406056a3e5ef, type: 2}
+    Min: 1
+    Max: 1
+    Weight: 0.5

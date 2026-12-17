@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4930be3bed75b8a4ba8d6cda5fae7d6, type: 3}
+  m_Name: Ghoul_Elite
+  m_EditorClassIdentifier: Lanternfall::Lanternfall.EnemyDefinition
+  m_DisplayName: Ghoul Brute
+  m_MaxHealth: 150
+  m_MoveSpeed: 2.6
+  m_Damage: 15
+  m_FearOfLight: 0.3
+  m_Resistances:
+  - Type: 0
+    Multiplier: 0.75
+  - Type: 2
+    Multiplier: 1.25
+  - Type: 3
+    Multiplier: 0
+  m_Loot: {fileID: 11400000, guid: 68bc4ebf8f2b19d2cac622253116d9b8, type: 2}
+  m_Prefab: {fileID: 5116761946071746895, guid: 30aec366e8dd70edfb0c4c1da4dc973e, type: 3}
