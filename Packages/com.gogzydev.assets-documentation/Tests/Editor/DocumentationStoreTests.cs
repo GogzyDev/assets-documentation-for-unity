@@ -351,6 +351,84 @@ namespace AssetsDocumentation.Tests
             Assert.That(SectionOf(door), Does.Contain("Door read: Changed."));
         }
 
+        [Test]
+        public void EachKindOfDependency_StalesOnlyTheSectionThatDeclaredIt()
+        {
+            AssetDatabase.CreateFolder(k_Copy, "Sub");
+            string settings = Path.Combine(DocumentationStore.Root, "Settings.asset");
+            Directory.CreateDirectory(DocumentationStore.Root);
+            File.WriteAllText(settings, "a");
+            DocumentId notes = Document(Load<TextAsset>("Notes.txt"));
+            var declared = new Dictionary<string, string>
+            {
+                { "link", $"{k_Copy}/Crate.prefab" },
+                { "folder", $"{k_Copy}/Sub" },
+                { "documentation", $"{k_Copy}/Crate.prefab" },
+                { "file", settings },
+                { "materials", null },
+            };
+            foreach (KeyValuePair<string, string> pair in declared)
+            {
+                PostprocessorStore.Add(notes, new DeclaresPostprocessor { Kind = pair.Key, Path = pair.Value });
+            }
+
+            Assert.That(GeneratedSections.Refresh(notes.AssetGuid), Is.True);
+            ExpectStale();
+
+            AssetDatabase.RenameAsset($"{k_Copy}/Crate.prefab", "Box");
+            ExpectStale("link");
+            File.WriteAllText($"{k_Copy}/Sub/New.txt", "new");
+            AssetDatabase.ImportAsset($"{k_Copy}/Sub/New.txt");
+            ExpectStale("folder");
+            Document(Load<GameObject>("Box.prefab"));
+            ExpectStale("documentation");
+            File.WriteAllText(settings, "b");
+            ExpectStale("file");
+            AssetDatabase.CreateAsset(new Material(Shader.Find("Hidden/InternalErrorShader")), $"{k_Copy}/New.mat");
+            ExpectStale("materials");
+
+            // Each section's text is its kind; generating again makes all of them current.
+            void ExpectStale(params string[] kinds)
+            {
+                Assert.That(GeneratedSections.Get(notes).Where(section => section.Stale).Select(section => section.Markdown), Is.EquivalentTo(kinds));
+                GeneratedSections.Refresh(notes.AssetGuid);
+            }
+        }
+
+        /// <summary>Declares one kind of dependency, named by <see cref="Kind"/>. Never offered: it applies to nothing.</summary>
+        [Serializable]
+        internal sealed class DeclaresPostprocessor : DocumentationPostprocessor
+        {
+            public string Kind;
+            public string Path;
+
+            public override bool AppliesTo(Object target) => false;
+
+            public override string Generate(PostprocessContext context)
+            {
+                switch (Kind)
+                {
+                    case "link":
+                        context.Link(AssetDatabase.LoadMainAssetAtPath(Path));
+                        break;
+                    case "folder":
+                        context.DependsOnFolder(Path);
+                        break;
+                    case "documentation":
+                        context.DependsOnDocumentation(AssetDatabase.LoadMainAssetAtPath(Path));
+                        break;
+                    case "file":
+                        context.DependsOnFile(Path);
+                        break;
+                    case "materials":
+                        context.DependsOnAssetsOfType(typeof(Material));
+                        break;
+                }
+
+                return Kind;
+            }
+        }
+
         /// <summary>A postprocessor that reads an asset, to test dependency tracking. Never offered: it applies to nothing.</summary>
         [Serializable]
         internal sealed class ReadsAssetPostprocessor : DocumentationPostprocessor

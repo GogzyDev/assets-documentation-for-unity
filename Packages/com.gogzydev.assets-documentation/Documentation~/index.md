@@ -98,10 +98,23 @@ public sealed class SpawnTablePostprocessor : DocumentationPostprocessor
 Override `OnAdded(PostprocessContext context)` to fit a new postprocessor's settings to the object it's added to,
 for example a heading named after `context.Target`; it runs once, when you pick it in **Add…**.
 
-`Generate` returns Markdown. Declare everything it reads besides its target, with `DependsOnAsset` and
-`DependsOnType`, or its section won't go out of date when that changes. The target's asset, the prefabs it comes from
-and the postprocessor's own script are always included. `context.Link` writes links to objects and types that work in
-the editor and in exported pages. Rename a postprocessor class with `[MovedFrom]` so objects using it keep it; one
+`Generate` returns Markdown. Declare everything it reads besides its target, or its section won't go out of date
+when that changes:
+
+| Declare | When the output reads | Goes out of date when |
+| --- | --- | --- |
+| `DependsOnAsset(asset)` | an asset's content or import settings | the asset changes |
+| `DependsOnAssetPath(asset)` | only an asset's name or path | it's renamed, moved or deleted |
+| `DependsOnType(type)` | a type's code: fields, attributes | its script or DLL changes |
+| `DependsOnPrefabsIn(gameObject)` | objects under a GameObject | a prefab placed among them changes |
+| `DependsOnDocumentation(asset)` | which objects of an asset are documented | one is documented, removed or renamed, or its first line changes |
+| `DependsOnFolder(path, nested)` | the items of a folder | an item is added, removed or renamed |
+| `DependsOnAssetsOfType(type)` | every asset of a type | one is added, removed or changed |
+| `DependsOnProjectSettings(name)` | a file in `ProjectSettings/`, such as `TagManager` | the file changes |
+
+The target's asset, the prefabs it comes from and the postprocessor's own script are always included, and so is the
+Unity version. `context.Link` writes links to objects and types that work in the editor and in exported pages, and
+declares what the link's text depends on: the linked asset's path, or the linked type's name. Rename a postprocessor class with `[MovedFrom]` so objects using it keep it; one
 whose class no longer exists shows as missing, and its settings stay saved until you remove it.
 
 ### Preferences

@@ -44,8 +44,8 @@ namespace AssetsDocumentation
                 UpdateObjectNames(path);
             }
 
-            // An imported asset or script may be what a generated section read.
-            if (importedAssets.Length > 0 || deletedAssets.Length > 0)
+            // An imported, deleted or moved asset or script may be what a generated section read.
+            if (importedAssets.Length > 0 || deletedAssets.Length > 0 || movedAssets.Length > 0)
             {
                 GeneratedSections.Invalidate();
             }

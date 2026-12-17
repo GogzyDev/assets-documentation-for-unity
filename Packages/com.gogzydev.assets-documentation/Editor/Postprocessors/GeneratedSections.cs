@@ -52,7 +52,11 @@ namespace AssetsDocumentation
         /// <summary>The cache folder, relative to the project root. Tests point it elsewhere.</summary>
         internal static string Folder { get; set; } = "Library/AssetsDocumentation/Generated";
 
-        private static readonly Dictionary<DocumentId, bool> s_Stale = new Dictionary<DocumentId, bool>();
+        // Some dependencies change with no event to hear (a project settings file, a file added outside Unity), so what's
+        // remembered is checked again after a while even when nothing announced a change.
+        private const double k_RememberSeconds = 2;
+
+        private static readonly Dictionary<DocumentId, (bool Stale, double Checked)> s_Stale = new Dictionary<DocumentId, (bool, double)>();
 
         /// <summary>Raised with an asset's GUID when sections of an object in it were generated or may have gone out of date.</summary>
         public static event Action<string> Changed;
@@ -103,15 +107,17 @@ namespace AssetsDocumentation
             return generated ? sections : null;
         }
 
-        /// <summary>Whether any section of <paramref name="id"/> is out of date. Remembered until something changes.</summary>
+        /// <summary>Whether any section of <paramref name="id"/> is out of date. Remembered for a moment, or until something changes.</summary>
         public static bool IsStale(DocumentId id)
         {
-            if (!s_Stale.TryGetValue(id, out bool stale))
+            double now = EditorApplication.timeSinceStartup;
+            if (s_Stale.TryGetValue(id, out (bool Stale, double Checked) known) && now - known.Checked < k_RememberSeconds)
             {
-                stale = Get(id).Any(section => section.Stale);
-                s_Stale[id] = stale;
+                return known.Stale;
             }
 
+            bool stale = Get(id).Any(section => section.Stale);
+            s_Stale[id] = (stale, now);
             return stale;
         }
 
@@ -272,22 +278,26 @@ namespace AssetsDocumentation
                 Index = index,
                 Settings = SettingsHash(postprocessor),
                 Markdown = markdown,
-                Dependencies = context.Dependencies.Select(guid => new CachedDependency { Guid = guid, Hash = HashOf(guid) }).ToList(),
+                Dependencies = context.Dependencies
+                    .Select(d => new CachedDependency { Kind = d.Kind.ToString(), Key = d.Key, Hash = Dependencies.Current(d.Kind, d.Key) })
+                    .ToList(),
             };
         }
 
         private static bool IsStale(CachedSection cached, DocumentationPostprocessor postprocessor) =>
             cached == null
             || cached.Settings != SettingsHash(postprocessor)
-            || cached.Dependencies.Any(dependency => HashOf(dependency.Guid) != dependency.Hash);
+            || cached.Dependencies.Any(IsStale);
+
+        // A kind this version doesn't know, as from an older cache, counts as changed.
+        private static bool IsStale(CachedDependency dependency) =>
+            !Enum.TryParse(dependency.Kind, out DependencyKind kind) || Dependencies.Current(kind, dependency.Key) != dependency.Hash;
 
         private static bool Matches(Object candidate, DocumentId id) => DocumentId.TryGet(candidate, out DocumentId candidateId, out _) && candidateId.Equals(id);
 
+        // Unity's own types and shaders change only with Unity, so its version stands for them.
         private static string SettingsHash(DocumentationPostprocessor postprocessor) =>
-            Hash128.Compute(postprocessor.GetType().AssemblyQualifiedName + "\n" + JsonUtility.ToJson(postprocessor)).ToString();
-
-        // A deleted asset hashes as empty, so a section that read one goes out of date.
-        private static string HashOf(string guid) => AssetDatabase.GetAssetDependencyHash(new GUID(guid)).ToString();
+            Hash128.Compute(Application.unityVersion + "\n" + postprocessor.GetType().AssemblyQualifiedName + "\n" + JsonUtility.ToJson(postprocessor)).ToString();
 
         private static CachedSection Find(CacheFile cache, DocumentId id, int index) =>
             cache.Sections.FirstOrDefault(s => s.Key == id.Key && s.Index == index);
@@ -326,7 +336,8 @@ namespace AssetsDocumentation
         [Serializable]
         private sealed class CachedDependency
         {
-            public string Guid;
+            public string Kind;
+            public string Key;
             public string Hash;
         }
     }

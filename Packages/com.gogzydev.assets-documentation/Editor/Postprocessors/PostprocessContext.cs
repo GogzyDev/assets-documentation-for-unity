@@ -15,29 +15,23 @@ namespace AssetsDocumentation
     {
         private static readonly Dictionary<Type, string> s_ScriptGuids = new Dictionary<Type, string>();
 
-        private readonly HashSet<string> m_Dependencies = new HashSet<string>();
+        private readonly HashSet<(DependencyKind Kind, string Key)> m_Dependencies = new HashSet<(DependencyKind, string)>();
 
         internal PostprocessContext(Object target, string assetGuid, DocumentationPostprocessor postprocessor)
         {
             Target = target;
-            m_Dependencies.Add(assetGuid);
+            m_Dependencies.Add((DependencyKind.Asset, assetGuid));
             DependsOnType(postprocessor.GetType());
-
-            // A prefab instance takes its content from its prefabs, whose changes don't change the asset holding it.
             if (target is GameObject gameObject)
             {
-                Object source = gameObject;
-                while ((source = PrefabUtility.GetCorrespondingObjectFromSource(source)) != null)
-                {
-                    DependsOnAsset(source);
-                }
+                DependsOnPrefabsOf(gameObject);
             }
         }
 
         /// <summary>The object being documented: an asset, or a GameObject in a prefab or a scene.</summary>
         public Object Target { get; }
 
-        internal IReadOnlyCollection<string> Dependencies => m_Dependencies;
+        internal IReadOnlyCollection<(DependencyKind Kind, string Key)> Dependencies => m_Dependencies;
 
         /// <summary>Declares that the output reads <paramref name="asset"/>, an asset or an object stored in one.</summary>
         public void DependsOnAsset(Object asset)
@@ -54,7 +48,97 @@ namespace AssetsDocumentation
         {
             if (!guid.Empty())
             {
-                m_Dependencies.Add(guid.ToString());
+                m_Dependencies.Add((DependencyKind.Asset, guid.ToString()));
+            }
+        }
+
+        /// <summary>
+        /// Declares that the output shows <paramref name="asset"/>'s name or path, but not its content: it goes out of
+        /// date when the asset is renamed, moved or deleted. <see cref="Link(Object, string)"/> declares this itself.
+        /// </summary>
+        public void DependsOnAssetPath(Object asset)
+        {
+            string path = asset != null ? AssetDatabase.GetAssetPath(asset) : null;
+            if (!string.IsNullOrEmpty(path))
+            {
+                m_Dependencies.Add((DependencyKind.AssetPath, AssetDatabase.AssetPathToGUID(path)));
+            }
+        }
+
+        /// <summary>
+        /// Declares that the output shows which objects of <paramref name="asset"/> are documented, with their names
+        /// and the first line of their documentation.
+        /// </summary>
+        public void DependsOnDocumentation(Object asset)
+        {
+            string path = asset != null ? AssetDatabase.GetAssetPath(asset) : null;
+            if (!string.IsNullOrEmpty(path))
+            {
+                m_Dependencies.Add((DependencyKind.Documentation, AssetDatabase.AssetPathToGUID(path)));
+            }
+        }
+
+        /// <summary>
+        /// Declares that the output lists the items of the folder at <paramref name="folderPath"/>, by name; with
+        /// <paramref name="nested"/>, the items of its subfolders too. Their content isn't included.
+        /// </summary>
+        public void DependsOnFolder(string folderPath, bool nested = false)
+        {
+            if (AssetDatabase.IsValidFolder(folderPath))
+            {
+                m_Dependencies.Add((DependencyKind.Folder, AssetDatabase.AssetPathToGUID(folderPath) + (nested ? "/r" : string.Empty)));
+            }
+        }
+
+        /// <summary>
+        /// Declares that the output reads a project settings file, such as <c>TagManager</c> for tag and layer names:
+        /// <c>ProjectSettings/&lt;name&gt;.asset</c>.
+        /// </summary>
+        public void DependsOnProjectSettings(string name) => DependsOnFile($"ProjectSettings/{name}.asset");
+
+        /// <summary>
+        /// Declares that the output reads every asset of <paramref name="type"/>, such as every SpriteAtlas to find the
+        /// one holding a sprite: it goes out of date when one is added, removed or changed.
+        /// </summary>
+        public void DependsOnAssetsOfType(Type type)
+        {
+            if (type != null)
+            {
+                m_Dependencies.Add((DependencyKind.AssetsOfType, type.Name));
+            }
+        }
+
+        /// <summary>
+        /// Declares that the output reads <paramref name="root"/> and the objects under it: adds the prefab of every
+        /// prefab instance among them, whose changes don't change the scene or prefab holding the instance.
+        /// </summary>
+        public void DependsOnPrefabsIn(GameObject root)
+        {
+            if (root == null)
+            {
+                return;
+            }
+
+            foreach (Transform transform in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (transform.gameObject == root || PrefabUtility.IsAnyPrefabInstanceRoot(transform.gameObject))
+                {
+                    DependsOnPrefabsOf(transform.gameObject);
+                }
+            }
+        }
+
+        /// <summary>Declares that the output reads a file outside the asset database, by its path in the project.</summary>
+        internal void DependsOnFile(string projectPath) => m_Dependencies.Add((DependencyKind.File, projectPath.Replace('\\', '/')));
+
+        // A prefab instance takes its content from its prefab (and a variant's from its base), whose changes don't
+        // change the asset holding the instance.
+        private void DependsOnPrefabsOf(GameObject gameObject)
+        {
+            Object source = gameObject;
+            while ((source = PrefabUtility.GetCorrespondingObjectFromSource(source)) != null)
+            {
+                DependsOnAsset(source);
             }
         }
 
@@ -79,7 +163,7 @@ namespace AssetsDocumentation
 
             if (!string.IsNullOrEmpty(guid))
             {
-                m_Dependencies.Add(guid);
+                m_Dependencies.Add((DependencyKind.Asset, guid));
             }
         }
 
@@ -96,7 +180,18 @@ namespace AssetsDocumentation
 
             text ??= target is Component component ? component.gameObject.name : target.name;
             Link? link = AssetsDocumentation.Link.ForObject(target, out _);
-            return link.HasValue ? LinkAuthoring.Markdown(text, link.Value) : text;
+            if (!link.HasValue)
+            {
+                return text;
+            }
+
+            // The name shown lives in the asset's path for an asset, and in the asset holding it for an object.
+            if (link.Value.TryGetDocument(out DocumentId id))
+            {
+                m_Dependencies.Add(id.IsAsset ? (DependencyKind.AssetPath, id.AssetGuid) : (DependencyKind.Asset, id.AssetGuid));
+            }
+
+            return LinkAuthoring.Markdown(text, link.Value);
         }
 
         /// <summary>
@@ -111,8 +206,10 @@ namespace AssetsDocumentation
             }
 
             text ??= type.Name;
-            if (ProjectTypes.Find(AssetsDocumentation.Link.NameOf(type)) == type)
+            string name = AssetsDocumentation.Link.NameOf(type);
+            if (ProjectTypes.Find(name) == type)
             {
+                m_Dependencies.Add((DependencyKind.TypeName, name));
                 return LinkAuthoring.Markdown(text, AssetsDocumentation.Link.ForType(type));
             }
 
