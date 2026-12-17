@@ -132,17 +132,23 @@ namespace AssetsDocumentation
         {
             string path = DocumentTargets.AssetPathOf(m_Id);
             List<DocumentationPostprocessor> compatible = null;
-            Object target = null;
+            string name = null;
             if (path != null)
             {
+                // Everything is read from the object inside the callback: an object of a closed scene lives in a
+                // preview scene that's closed, destroying it, as soon as the callback returns.
                 GeneratedSections.WithObjects(path, mayLoadScene: true, find =>
                 {
-                    target = find(m_Id);
-                    compatible = target != null ? PostprocessorStore.CompatibleWith(target) : null;
+                    Object target = find(m_Id);
+                    if (target != null)
+                    {
+                        name = target.name;
+                        compatible = PostprocessorStore.CompatibleWith(target);
+                    }
                 });
             }
 
-            if (target == null)
+            if (name == null)
             {
                 EditorUtility.DisplayDialog("Add Postprocessor", "The documented object wasn't found, so nothing can be generated from it. It may have been deleted.", "OK");
                 return;
@@ -150,7 +156,7 @@ namespace AssetsDocumentation
 
             if (compatible.Count == 0)
             {
-                EditorUtility.DisplayDialog("Add Postprocessor", $"No postprocessor applies to {target.name}. Write one by extending DocumentationPostprocessor; see the manual.", "OK");
+                EditorUtility.DisplayDialog("Add Postprocessor", $"No postprocessor applies to {name}. Write one by extending DocumentationPostprocessor; see the manual.", "OK");
                 return;
             }
 
