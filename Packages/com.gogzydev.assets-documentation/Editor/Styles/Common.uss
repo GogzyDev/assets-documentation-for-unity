@@ -1,0 +1,34 @@
+/* Shared by the package's settings pages and windows. */
+
+/* The spacing Unity's own settings pages use. */
+.ad-page {
+    padding-left: 10px;
+    padding-top: 1px;
+    padding-right: 4px;
+}
+
+.ad-page__title {
+    font-size: 19px;
+    -unity-font-style: bold;
+    margin-bottom: 10px;
+}
+
+.ad-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.ad-grow {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.ad-toolbar {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.ad-message {
+    margin: 4px;
+}

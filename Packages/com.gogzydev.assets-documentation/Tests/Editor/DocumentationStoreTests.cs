@@ -106,6 +106,30 @@ namespace AssetsDocumentation.Tests
         }
 
         [Test]
+        public void DocumentTargets_FindTheObjectOfEachId_WhileItIsLoaded()
+        {
+            Scene level = OpenScene("Level.unity");
+            GameObject stack = Load<GameObject>("Stack.prefab");
+            Object[] targets =
+            {
+                Load<TextAsset>("Notes.txt"),
+                AssetDatabase.LoadAssetAtPath<DefaultAsset>(k_Copy),
+                FindIn(stack, "Stack/Crate/Lid"),
+                Find(level, "Door/Hinge"),
+                Find(level, "Crate/Lid"),
+            };
+
+            foreach (Object target in targets)
+            {
+                Assert.That(DocumentTargets.Find(IdOf(target)), Is.SameAs(target), target.name);
+            }
+
+            DocumentId hinge = IdOf(targets[3]);
+            EditorSceneManager.CloseScene(level, true);
+            Assert.That(DocumentTargets.Find(hinge), Is.Null, "An object of a closed scene isn't loaded.");
+        }
+
+        [Test]
         public void PrefabObjects_HaveTheSameIdInTheProjectWindowAndInPrefabMode()
         {
             AssertSameIds("Crate.prefab", "Crate", "Crate/Lid");

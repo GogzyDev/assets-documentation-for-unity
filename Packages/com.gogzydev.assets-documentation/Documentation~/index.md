@@ -5,6 +5,32 @@ inside them, and read it in the editor where the asset is. Exporting pages for a
 
 The package is in development; this manual grows with it.
 
+## Documenting in the editor
+
+Select an asset, a folder, or a GameObject in a scene or a prefab. Under the Inspector's header, tick
+**Documentation** to document it: the edit window opens with the Markdown on the left and the rendered page on the
+right, which updates as you type. Save with **Save** or Ctrl+S (Cmd+S on macOS); closing the window with unsaved
+changes asks first.
+
+A documented object's header row is tinted. Rest the pointer on it to read the documentation in a popup, or click
+**Edit** to change it. Untick **Documentation** to remove it.
+
+Components aren't documented on their own: document their GameObject instead. Objects in a scene that has never been
+saved can't be documented yet; the row says so until you save the scene.
+
+**Window > Assets Documentation > Project Documentation** lists everything documented, in a tree that mirrors the
+Project window. Double-click an entry to edit it; right-click to select its object or remove its documentation.
+**Remove Orphans** finds documentation whose object no longer exists and removes it after you confirm.
+
+### Preferences
+
+**Edit > Preferences > Assets Documentation** (Unity > Settings on macOS) sets, for you only:
+
+- the tint of a documented object's header row,
+- whether the popup opens when the pointer rests on the header (**Hover**) or with a **Docs** button,
+- whether it opens under the header or beside the Inspector,
+- how long the pointer rests before it opens, and how long it stays after the pointer leaves.
+
 ## Where documentation is stored
 
 Documentation lives in the `AssetsDocumentation` folder at the root of your project, next to `Assets`. Commit it with

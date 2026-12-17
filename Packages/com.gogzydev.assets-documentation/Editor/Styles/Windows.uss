@@ -1,0 +1,96 @@
+/* The package's windows: popup, edit window and project documentation window. */
+
+.ad-popup {
+    border-width: 1px;
+    border-color: var(--unity-colors-default-border);
+    background-color: var(--unity-colors-window-background);
+}
+
+.ad-popup__toolbar,
+.ad-window__toolbar {
+    padding: 2px 4px;
+    min-height: 22px;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--unity-colors-default-border);
+    background-color: var(--unity-colors-headerbar-background);
+}
+
+.ad-popup__title {
+    -unity-font-style: bold;
+    padding-left: 4px;
+}
+
+.ad-empty {
+    margin: 10px;
+    -unity-font-style: italic;
+    color: var(--unity-colors-preview-text);
+}
+
+/* Edit window */
+
+.ad-edit__title {
+    -unity-font-style: bold;
+    padding-left: 4px;
+}
+
+/* white-space on the field itself: the text inside inherits it and wraps. */
+.ad-edit__source {
+    flex-grow: 1;
+    margin: 0;
+    white-space: normal;
+}
+
+.ad-edit__source .unity-text-element {
+    -unity-font-definition: resource("Fonts/RobotoMono/RobotoMono-Regular SDF.asset");
+    font-size: 12px;
+}
+
+.ad-edit__source .unity-text-field__input {
+    flex-grow: 1;
+    -unity-text-align: upper-left;
+    border-width: 0;
+    border-radius: 0;
+    padding: 6px;
+}
+
+.ad-edit__problems {
+    flex-shrink: 0;
+    max-height: 120px;
+    border-top-width: 1px;
+    border-top-color: var(--unity-colors-default-border);
+}
+
+.ad-edit__problem {
+    white-space: normal;
+    padding: 2px 6px;
+    color: var(--unity-colors-warning-text);
+}
+
+/* Project documentation window */
+
+.ad-project__search {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin-right: 4px;
+}
+
+.ad-project__row {
+    flex-direction: row;
+    align-items: center;
+    flex-grow: 1;
+}
+
+.ad-project__icon {
+    width: 16px;
+    height: 16px;
+    margin-right: 4px;
+    flex-shrink: 0;
+}
+
+.ad-project__name--undocumented {
+    color: var(--unity-colors-preview-text);
+}
+
+.ad-project__name--missing {
+    color: var(--unity-colors-error-text);
+}
