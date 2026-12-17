@@ -1,0 +1,27 @@
+{
+    "name": "AssetsDocumentation.Editor.Pipeline",
+    "rootNamespace": "AssetsDocumentation",
+    "references": [
+        "AssetsDocumentation.Editor",
+        "Unity.Pipeline.Attributes"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "ASSETS_DOCUMENTATION_HAS_PIPELINE"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.pipeline",
+            "expression": "[1.1.0,2.0.0)",
+            "define": "ASSETS_DOCUMENTATION_HAS_PIPELINE"
+        }
+    ],
+    "noEngineReferences": false
+}
