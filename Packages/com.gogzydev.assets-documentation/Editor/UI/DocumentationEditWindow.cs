@@ -9,12 +9,14 @@ using UnityEngine.UIElements;
 namespace AssetsDocumentation
 {
     /// <summary>
-    /// Writes one object's documentation: Markdown on the left, the rendered page on the right as you type, and what
-    /// renders differently from what was written (unsupported HTML, images not in the project) under it.
+    /// Writes one object's documentation: Markdown on the left with the object's postprocessors under it, the rendered
+    /// page on the right as you type, and what renders differently from what was written (unsupported HTML, images not
+    /// in the project) under that.
     /// </summary>
     /// <remarks>
-    /// One window per document. Changes are saved with the Save button or Ctrl+S; closing with unsaved changes asks
-    /// first, and a draft survives a domain reload.
+    /// One window per document. Changes to the Markdown and to the postprocessors are one draft: saved together with
+    /// the Save button or Ctrl+S, or discarded together; closing with unsaved changes asks first, and the draft
+    /// survives a domain reload.
     /// </remarks>
     internal sealed class DocumentationEditWindow : EditorWindow
     {
@@ -26,6 +28,11 @@ namespace AssetsDocumentation
         [SerializeField] private string m_Draft;
         [SerializeField] private bool m_HasDraft;
 
+        // The postprocessors being edited: a copy of the saved ones, saved and discarded with the Markdown.
+        [SerializeReference] private List<DocumentationPostprocessor> m_DraftPostprocessors = new List<DocumentationPostprocessor>();
+        [SerializeField] private string m_SavedPostprocessors;
+        [SerializeField] private bool m_PostprocessorsChanged;
+
         private TextField m_Source;
         private ScrollView m_Preview;
         private VisualElement m_Problems;
@@ -34,6 +41,7 @@ namespace AssetsDocumentation
         private IVisualElementScheduledItem m_PendingPreview;
         private string m_Saved;
         private LinkAuthoring m_Links;
+        private PostprocessorPanel m_Postprocessors;
         private ToolbarButton m_InsertLink;
         private double m_LastInsertLink;
 
@@ -63,6 +71,7 @@ namespace AssetsDocumentation
             DocumentationEditWindow window = FindFor(id);
             if (window != null)
             {
+                window.m_PostprocessorsChanged = false;
                 window.SetDraft(null);
                 window.Close();
             }
@@ -75,13 +84,23 @@ namespace AssetsDocumentation
         {
             saveChangesMessage = "This documentation has unsaved changes. Save them?";
             DocumentationStore.Changed += OnStoreChanged;
+            GeneratedSections.Changed += OnSectionsChanged;
             ShortcutManager.instance.shortcutBindingChanged += OnShortcutBindingChanged;
         }
 
         private void OnDisable()
         {
             DocumentationStore.Changed -= OnStoreChanged;
+            GeneratedSections.Changed -= OnSectionsChanged;
             ShortcutManager.instance.shortcutBindingChanged -= OnShortcutBindingChanged;
+        }
+
+        private void OnSectionsChanged(string assetGuid)
+        {
+            if (m_Preview != null && (assetGuid == null || assetGuid == m_Guid))
+            {
+                UpdatePreview();
+            }
         }
 
         [Shortcut(k_InsertLinkShortcut, typeof(DocumentationEditWindow), KeyCode.K, ShortcutModifiers.Action)]
@@ -159,8 +178,15 @@ namespace AssetsDocumentation
                 m_PendingPreview?.Pause();
                 m_PendingPreview = m_Preview.schedule.Execute(UpdatePreview).StartingIn(k_PreviewDelayMs);
             });
-            split.Add(m_Source);
+            var left = new VisualElement();
+            left.Add(m_Source);
+            split.Add(left);
             m_Links = LinkAuthoring.Attach(this, m_Source);
+            if (!string.IsNullOrEmpty(m_Guid))
+            {
+                m_Postprocessors = new PostprocessorPanel(this, Id, nameof(m_DraftPostprocessors), () => m_DraftPostprocessors, OnPostprocessorsChanged);
+                left.Add(m_Postprocessors);
+            }
 
             var right = new VisualElement();
             m_Preview = new ScrollView().WithClass("ad-grow");
@@ -203,6 +229,33 @@ namespace AssetsDocumentation
             m_Title.text = Id.IsAsset || path == null ? name : $"{name}  ({path})";
             m_Source.SetValueWithoutNotify(m_HasDraft ? m_Draft : entry?.Markdown ?? string.Empty);
             m_Source.SetEnabled(entry != null || m_HasDraft);
+            LoadPostprocessors();
+            UpdateState();
+            UpdatePreview();
+        }
+
+        // Copies the saved postprocessors into the draft, unless it has changes; leaves the panel alone when nothing
+        // changed on disk, so a click that focuses the window lands on the field under it.
+        private void LoadPostprocessors()
+        {
+            if (m_PostprocessorsChanged)
+            {
+                return;
+            }
+
+            IReadOnlyList<DocumentationPostprocessor> saved = PostprocessorStore.Get(Id);
+            string described = PostprocessorStore.Describe(saved);
+            if (described != m_SavedPostprocessors)
+            {
+                m_DraftPostprocessors = saved.Select(PostprocessorStore.Copy).ToList();
+                m_SavedPostprocessors = described;
+                m_Postprocessors?.Rebuild();
+            }
+        }
+
+        private void OnPostprocessorsChanged()
+        {
+            m_PostprocessorsChanged = PostprocessorStore.Describe(m_DraftPostprocessors) != m_SavedPostprocessors;
             UpdateState();
             UpdatePreview();
         }
@@ -216,8 +269,8 @@ namespace AssetsDocumentation
 
         private void UpdateState()
         {
-            hasUnsavedChanges = m_HasDraft;
-            m_Save?.SetEnabled(m_HasDraft);
+            hasUnsavedChanges = m_HasDraft || m_PostprocessorsChanged;
+            m_Save?.SetEnabled(hasUnsavedChanges);
         }
 
         private void UpdatePreview()
@@ -225,6 +278,12 @@ namespace AssetsDocumentation
             var problems = new List<string>();
             m_Preview.Clear();
             m_Preview.Add(MarkdownRenderer.Render(m_Source.value, problems));
+            VisualElement generated = GeneratedSectionsView.Create(Id, problems, m_PostprocessorsChanged ? m_DraftPostprocessors : null);
+            if (generated != null)
+            {
+                m_Preview.Add(generated);
+            }
+
             m_Problems.Clear();
             foreach (string problem in problems.Distinct())
             {
@@ -234,24 +293,37 @@ namespace AssetsDocumentation
 
         public override void SaveChanges()
         {
-            if (!m_HasDraft)
+            if (!m_HasDraft && !m_PostprocessorsChanged)
             {
                 return;
             }
 
             DocumentationEntry entry = DocumentationStore.Read(Id);
-            if (entry == null)
+            if (entry == null || m_HasDraft)
             {
                 // Removed while being edited: saving documents the object again.
-                entry = new DocumentationEntry(Id, titleContent.text, string.Empty);
+                entry ??= new DocumentationEntry(Id, titleContent.text, string.Empty);
+                if (m_HasDraft)
+                {
+                    entry.Markdown = m_Draft;
+                    m_Saved = m_Draft;
+                }
+
+                m_HasDraft = false;
+                m_Draft = null;
+                DocumentationStore.Write(entry);
             }
 
-            entry.Markdown = m_Draft;
-            m_Saved = m_Draft;
-            m_HasDraft = false;
-            m_Draft = null;
-            DocumentationStore.Write(entry);
+            if (m_PostprocessorsChanged)
+            {
+                m_PostprocessorsChanged = false;
+                PostprocessorStore.Replace(Id, m_DraftPostprocessors);
+                m_SavedPostprocessors = PostprocessorStore.Describe(m_DraftPostprocessors);
+                GeneratedSections.Refresh(m_Guid, mayLoadScene: false);
+            }
+
             UpdateState();
+            UpdatePreview();
             base.SaveChanges();
         }
 
@@ -259,6 +331,7 @@ namespace AssetsDocumentation
         {
             m_HasDraft = false;
             m_Draft = null;
+            m_PostprocessorsChanged = false;
             base.DiscardChanges();
         }
 
@@ -274,7 +347,7 @@ namespace AssetsDocumentation
         // Follows changes made in the editor (the Inspector, the project window) unless there's a draft to keep.
         private void OnStoreChanged(string assetGuid)
         {
-            if (assetGuid != m_Guid || m_HasDraft || m_Source == null)
+            if (assetGuid != m_Guid || m_HasDraft || m_PostprocessorsChanged || m_Source == null)
             {
                 return;
             }

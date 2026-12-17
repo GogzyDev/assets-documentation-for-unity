@@ -46,6 +46,64 @@ the target is renamed or moved. A link whose target was deleted shows in red, an
 Type and member names are written as in DocFX: nested types joined with a dot, generic types with their number of
 type parameters (``Pool`1``), constructors as `#ctor`. Overloads of a method share one link.
 
+### Generated sections
+
+Postprocessors add sections generated from the object itself, kept in step with it, under what you wrote. Add one in
+the edit window's **Generated Sections** panel with **Add…**, which offers only those that apply to the object. Each
+has its own settings; reorder or remove them with the buttons beside their names. Changes to postprocessors are part
+of the window's unsaved changes, like the text: **Save** keeps both, and discarding drops both. While you edit, the
+preview shows the changed sections, unless they come from a scene that isn't open.
+
+Generated sections are cached, so pages show them at once without loading anything. A section is generated again only
+when something it read changed: its object's asset, a prefab it comes from, a script or asset its postprocessor
+reads, or its settings. Until then the page shows it as last generated, with a bar saying it's out of date; click
+**Refresh** there or in the Inspector's Documentation row to generate it again. Refreshing an object in a scene that
+isn't open loads the scene in the background, as saved. The cache is in `Library/`, so it never shows in version
+control.
+
+#### Writing a postprocessor
+
+Extend `DocumentationPostprocessor` in an editor assembly. Its serialized fields are its settings:
+
+```csharp
+using System;
+using AssetsDocumentation;
+using UnityEngine;
+
+[Serializable]
+public sealed class SpawnTablePostprocessor : DocumentationPostprocessor
+{
+    [SerializeField] private bool m_ShowWeights = true;
+
+    public override string Description => "the enemies it spawns";
+
+    public override bool AppliesTo(UnityEngine.Object target) => target is SpawnTable;
+
+    public override string Generate(PostprocessContext context)
+    {
+        var table = (SpawnTable)context.Target;
+        var text = new System.Text.StringBuilder("## Spawns\n\n");
+        foreach (SpawnEntry entry in table.Entries)
+        {
+            context.DependsOnAsset(entry.Enemy);
+            text.Append("- ").Append(context.Link(entry.Enemy));
+            text.Append(m_ShowWeights ? $" ({entry.Weight})\n" : "\n");
+        }
+
+        return text.ToString();
+    }
+}
+```
+
+Override `OnAdded(PostprocessContext context)` to fit a new postprocessor's settings to the object it's added to,
+for example a heading named after `context.Target`; it runs once, when you pick it in **Add…**.
+
+`Generate` returns Markdown. Declare everything it reads besides its target, with `DependsOnAsset` and
+`DependsOnType`, or its section won't go out of date when that changes. The target's asset, the prefabs it comes from
+and the postprocessor's own script are always included. `context.Link` writes links to objects and types that work in
+the editor and in exported pages. Rename a postprocessor class with `[MovedFrom]` so objects using it keep it; one
+whose class no longer exists shows as missing, and its settings stay saved until you remove it.
+
 ### Preferences
 
 **Edit > Preferences > Assets Documentation** (Unity > Settings on macOS) sets, for you only:
@@ -71,6 +129,9 @@ name: Door
 ---
 The door opens when the player has the key.
 ```
+
+Postprocessors added to objects of the asset are saved beside them in `postprocessors.asset`, a file in Unity's own
+format.
 
 - Deleting an asset deletes its documentation.
 - Moving a GameObject to another scene moves its documentation with it.

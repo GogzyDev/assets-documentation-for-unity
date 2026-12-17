@@ -15,8 +15,8 @@ namespace AssetsDocumentation.Tests
 {
     /// <summary>
     /// Documents copies of the fixtures in <c>Assets/TestFixtures/Documentation</c> and checks that documentation
-    /// follows its objects through renames, moves and deletes without touching the project, and that links lead to
-    /// their targets until those are deleted.
+    /// follows its objects through renames, moves and deletes without touching the project, that links lead to their
+    /// targets until those are deleted, and that generated sections go out of date only when what they read changes.
     /// </summary>
     internal sealed class DocumentationStoreTests
     {
@@ -25,24 +25,22 @@ namespace AssetsDocumentation.Tests
 
         private readonly List<Scene> m_OpenedScenes = new List<Scene>();
         private string m_PreviousRoot;
+        private string m_PreviousGenerated;
 
         [SetUp]
         public void SetUp()
         {
             m_PreviousRoot = DocumentationStore.Root;
             DocumentationStore.Root = Path.Combine("Temp", "AssetsDocumentationTests", Guid.NewGuid().ToString("N"));
+            m_PreviousGenerated = GeneratedSections.Folder;
+            GeneratedSections.Folder = Path.Combine(DocumentationStore.Root, "Generated");
             Assert.That(AssetDatabase.CopyAsset(k_Fixtures, k_Copy), Is.True, "Couldn't copy the fixtures.");
         }
 
         [TearDown]
         public void TearDown()
         {
-            foreach (Scene scene in m_OpenedScenes.Where(scene => scene.IsValid()))
-            {
-                EditorSceneManager.CloseScene(scene, true);
-            }
-
-            m_OpenedScenes.Clear();
+            CloseScenes();
             AssetDatabase.DeleteAsset(k_Copy);
             if (Directory.Exists(DocumentationStore.Root))
             {
@@ -50,6 +48,7 @@ namespace AssetsDocumentation.Tests
             }
 
             DocumentationStore.Root = m_PreviousRoot;
+            GeneratedSections.Folder = m_PreviousGenerated;
         }
 
         [TestCase("Door", "# Door\n\nText.\n", "# Door\n\nText.\n")]
@@ -300,6 +299,85 @@ namespace AssetsDocumentation.Tests
             public void Jump()
             {
             }
+        }
+
+        [Test]
+        public void GeneratedSections_GoOutOfDateOnlyWhenWhatTheyReadChanges_FoundWithoutLoadingTheScene()
+        {
+            string notes = $"{k_Copy}/Notes.txt";
+            Scene level = OpenScene("Level.unity");
+            string levelPath = level.path;
+            DocumentId door = Document(Find(level, "Door"));
+            DocumentId hinge = Document(Find(level, "Door/Hinge"));
+            // The copied scene still places the original prefab: copies keep their references. Place the copy.
+            var placed = (GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>("Crate.prefab"), level);
+            EditorSceneManager.SaveScene(level);
+            DocumentId crate = Document(placed);
+            PostprocessorStore.Add(door, new ReadsAssetPostprocessor { Path = notes });
+            PostprocessorStore.Add(hinge, new ReadsAssetPostprocessor());
+            PostprocessorStore.Add(crate, new ReadsAssetPostprocessor());
+            CloseScenes();
+            string scene = door.AssetGuid;
+
+            Assert.That(GeneratedSections.FindStale(scene), Is.EquivalentTo(new[] { door, hinge, crate }), "Nothing was generated yet.");
+            Assert.That(GeneratedSections.Refresh(scene), Is.True, "Generating loads the closed scene.");
+            Assert.That(GeneratedSections.FindStale(scene), Is.Empty);
+            Assert.That(SectionOf(door), Does.Contain("Door read: A text asset to document."));
+
+            // What a section read changed: only that section, found from hashes with the scene closed.
+            int previewScenes = EditorSceneManager.previewSceneCount;
+            File.WriteAllText(notes, "Changed.");
+            AssetDatabase.ImportAsset(notes);
+            PostprocessorStore.Forget(scene);
+            Assert.That(GeneratedSections.FindStale(scene), Is.EqualTo(new[] { door }), "Postprocessors read back from disk.");
+            Assert.That(SectionOf(door), Does.Contain("A text asset to document."), "Checking generated nothing.");
+            Assert.That(SceneManager.GetSceneByPath(levelPath).isLoaded, Is.False, "Checking opened the scene.");
+            Assert.That(EditorSceneManager.previewSceneCount, Is.EqualTo(previewScenes), "Checking left a preview scene open.");
+
+            // A prefab placed in the scene changed, which doesn't change the scene itself.
+            GameObject contents = PrefabUtility.LoadPrefabContents($"{k_Copy}/Crate.prefab");
+            contents.AddComponent<BoxCollider>();
+            PrefabUtility.SaveAsPrefabAsset(contents, $"{k_Copy}/Crate.prefab");
+            PrefabUtility.UnloadPrefabContents(contents);
+            Assert.That(GeneratedSections.FindStale(scene), Is.EquivalentTo(new[] { door, crate }));
+
+            // Settings changed.
+            ((ReadsAssetPostprocessor)PostprocessorStore.Get(hinge)[0]).Setting = 2;
+            PostprocessorStore.Save(scene);
+            Assert.That(GeneratedSections.FindStale(scene), Is.EquivalentTo(new[] { door, hinge, crate }));
+
+            Assert.That(GeneratedSections.Refresh(scene), Is.True);
+            Assert.That(GeneratedSections.FindStale(scene), Is.Empty);
+            Assert.That(SectionOf(door), Does.Contain("Door read: Changed."));
+        }
+
+        /// <summary>A postprocessor that reads an asset, to test dependency tracking. Never offered: it applies to nothing.</summary>
+        [Serializable]
+        internal sealed class ReadsAssetPostprocessor : DocumentationPostprocessor
+        {
+            public string Path;
+            public int Setting;
+
+            public override bool AppliesTo(Object target) => false;
+
+            public override string Generate(PostprocessContext context)
+            {
+                var asset = AssetDatabase.LoadAssetAtPath<TextAsset>(Path ?? string.Empty);
+                context.DependsOnAsset(asset);
+                return $"{context.Target.name} read: {(asset != null ? asset.text.Trim() : "nothing")} ({Setting})";
+            }
+        }
+
+        private static string SectionOf(DocumentId id) => GeneratedSections.Get(id).Single().Markdown;
+
+        private void CloseScenes()
+        {
+            foreach (Scene scene in m_OpenedScenes.Where(scene => scene.IsValid()))
+            {
+                EditorSceneManager.CloseScene(scene, true);
+            }
+
+            m_OpenedScenes.Clear();
         }
 
         private Scene OpenScene(string name)

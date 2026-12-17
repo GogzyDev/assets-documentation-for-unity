@@ -19,7 +19,8 @@ namespace AssetsDocumentation
     /// project root outside <c>Assets/</c>: Unity never imports it, so it never shows in the Project window, and
     /// writing it never reimports an asset or asks to reload a scene. GUIDs survive renames and moves, so there's
     /// nothing to keep in step when an asset moves. The folder holds one Markdown file per documented object
-    /// (<see cref="CompanionFormat"/>), named by its <see cref="DocumentId.Key"/>.
+    /// (<see cref="CompanionFormat"/>), named by its <see cref="DocumentId.Key"/>, and the objects' postprocessors when
+    /// they have any (<see cref="PostprocessorStore"/>).
     /// </remarks>
     internal static class DocumentationStore
     {
@@ -82,6 +83,7 @@ namespace AssetsDocumentation
             }
 
             File.Delete(path);
+            PostprocessorStore.RemoveAll(id);
             string folder = FolderOf(id.AssetGuid);
             if (!Directory.EnumerateFileSystemEntries(folder).Any())
             {
@@ -101,6 +103,8 @@ namespace AssetsDocumentation
             }
 
             Directory.Delete(folder, true);
+            PostprocessorStore.Forget(assetGuid);
+            GeneratedSections.Delete(assetGuid);
             Changed?.Invoke(assetGuid);
         }
 
@@ -169,6 +173,7 @@ namespace AssetsDocumentation
             var moved = new DocumentationEntry(to, entry.Name, entry.Markdown);
             moved.OtherFields.AddRange(entry.OtherFields);
             Write(moved);
+            PostprocessorStore.Move(from, to);
             Delete(from);
             return true;
         }

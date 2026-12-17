@@ -54,6 +54,19 @@ namespace AssetsDocumentation
             return popup;
         }
 
+        private void OnEnable() => GeneratedSections.Changed += OnSectionsChanged;
+
+        private void OnDisable() => GeneratedSections.Changed -= OnSectionsChanged;
+
+        private void OnSectionsChanged(string assetGuid)
+        {
+            if (assetGuid == null || assetGuid == m_Guid)
+            {
+                rootVisualElement.Clear();
+                CreateGUI();
+            }
+        }
+
         private void CreateGUI()
         {
             PackageStyles.Add(rootVisualElement, "Common", "Windows");
@@ -71,9 +84,21 @@ namespace AssetsDocumentation
             rootVisualElement.Add(toolbar);
 
             var scroll = new ScrollView().WithClass("ad-grow");
-            scroll.Add(entry == null || string.IsNullOrWhiteSpace(entry.Markdown)
-                ? new Label("No documentation written yet.").WithClass("ad-empty")
-                : MarkdownRenderer.Render(entry.Markdown));
+            VisualElement generated = GeneratedSectionsView.Create(id);
+            if (entry != null && !string.IsNullOrWhiteSpace(entry.Markdown))
+            {
+                scroll.Add(MarkdownRenderer.Render(entry.Markdown));
+            }
+            else if (generated == null)
+            {
+                scroll.Add(new Label("No documentation written yet.").WithClass("ad-empty"));
+            }
+
+            if (generated != null)
+            {
+                scroll.Add(generated);
+            }
+
             rootVisualElement.Add(scroll);
         }
 

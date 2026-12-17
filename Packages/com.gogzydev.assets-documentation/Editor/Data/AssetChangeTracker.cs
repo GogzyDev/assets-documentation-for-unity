@@ -43,6 +43,12 @@ namespace AssetsDocumentation
             {
                 UpdateObjectNames(path);
             }
+
+            // An imported asset or script may be what a generated section read.
+            if (importedAssets.Length > 0 || deletedAssets.Length > 0)
+            {
+                GeneratedSections.Invalidate();
+            }
         }
 
         // Names of objects inside an imported prefab, model or other asset with sub-objects. Scenes aren't imported

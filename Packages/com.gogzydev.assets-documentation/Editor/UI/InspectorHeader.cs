@@ -8,18 +8,20 @@ namespace AssetsDocumentation
 {
     /// <summary>
     /// Adds a Documentation row under the Inspector's header, so documentation is found where the object is: a toggle
-    /// that documents the selection or removes its documentation, a tint when it's documented, an Edit button, and the
-    /// documentation popup on hover or with a button.
+    /// that documents the selection or removes its documentation, a tint when it's documented, an Edit button, the
+    /// documentation popup on hover or with a button, and a Refresh button for generated sections.
     /// </summary>
     /// <remarks>
     /// The header hook is IMGUI (<see cref="Editor.finishedDefaultHeaderGUI"/>), so the row is IMGUI; the popup it opens
-    /// is UI Toolkit. It reads only file existence each repaint, never the documentation itself.
+    /// is UI Toolkit. Each repaint reads only file existence and remembered staleness, never the documentation itself.
     /// </remarks>
     internal static partial class InspectorHeader
     {
         private static readonly GUIContent s_Label = new GUIContent("Documentation");
         private static readonly GUIContent s_Edit = new GUIContent("Edit", "Edit the documentation.");
         private static readonly GUIContent s_Docs = new GUIContent("Docs", "Show the documentation.");
+        private static readonly GUIContent s_Refresh = new GUIContent("Refresh", "Generate this object's sections again, and any out of date in its asset.");
+        private static GUIContent s_RefreshStale;
 
         private static DocumentationPopup s_Popup;
         private static EditorWindow s_PopupInspector;
@@ -125,6 +127,16 @@ namespace AssetsDocumentation
                     {
                         ClosePopup();
                         OpenPopup(id, ToScreen(row));
+                    }
+
+                    if (documented && PostprocessorStore.Has(id))
+                    {
+                        s_RefreshStale ??= new GUIContent("Refresh", EditorGUIUtility.IconContent("console.warnicon.sml").image, "Some generated sections are out of date. Generate them again.");
+                        GUIContent refresh = GeneratedSections.IsStale(id) ? s_RefreshStale : s_Refresh;
+                        if (GUILayout.Button(refresh, EditorStyles.miniButton, GUILayout.Width(refresh == s_Refresh ? 56 : 70), GUILayout.Height(EditorGUIUtility.singleLineHeight)))
+                        {
+                            GeneratedSections.Refresh(id.AssetGuid, all: true);
+                        }
                     }
                 }
             }
