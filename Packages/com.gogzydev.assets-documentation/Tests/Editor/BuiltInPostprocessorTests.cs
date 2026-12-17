@@ -97,6 +97,27 @@ namespace AssetsDocumentation.Tests
         }
 
         [Test]
+        public void Prefab_OnAnInstance_ListsOnlyItsOwnNestedPrefabs_EachLinkedToItsPrefab()
+        {
+            // Tower holds Stack, which holds Crate: an instance of Tower in a scene.
+            var tower = new GameObject("Tower");
+            PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>($"{k_Copy}/Stack.prefab"), tower.transform);
+            GameObject towerPrefab = PrefabUtility.SaveAsPrefabAsset(tower, $"{k_Copy}/Tower.prefab");
+            Object.DestroyImmediate(tower);
+            var instance = (GameObject)PrefabUtility.InstantiatePrefab(towerPrefab);
+            try
+            {
+                string prefab = Generate(typeof(PrefabPostprocessor), instance);
+                Assert.That(prefab, Does.Contain("- Tower/Stack: [Stack](asset:" + AssetDatabase.AssetPathToGUID($"{k_Copy}/Stack.prefab") + ")"));
+                Assert.That(prefab, Does.Not.Contain("Tower/Stack/Crate"), "Crate is nested in Stack and listed on its page.");
+            }
+            finally
+            {
+                Object.DestroyImmediate(instance);
+            }
+        }
+
+        [Test]
         public void SerializedFields_ListTheChosenFields_OfAnAssetOrAScript()
         {
             var settings = AssetDatabase.LoadAssetAtPath<FixtureSettings>($"{k_Copy}/Settings.asset");

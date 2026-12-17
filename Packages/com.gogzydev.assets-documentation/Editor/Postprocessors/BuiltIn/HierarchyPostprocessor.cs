@@ -59,9 +59,9 @@ namespace AssetsDocumentation
                 }
 
                 text.Append(new string(' ', depth * 2)).Append("- ").Append(NameOf(context, gameObject));
-                if (PrefabUtility.IsAnyPrefabInstanceRoot(gameObject) && PrefabUtility.GetCorrespondingObjectFromSource(gameObject) is { } source)
+                if (PrefabUtility.IsAnyPrefabInstanceRoot(gameObject) && PrefabOf(gameObject) is { } source)
                 {
-                    text.Append(" *(").Append(context.Link(source.transform.root.gameObject)).Append(")*");
+                    text.Append(" *(").Append(context.Link(source)).Append(")*");
                 }
 
                 if (!gameObject.activeSelf)

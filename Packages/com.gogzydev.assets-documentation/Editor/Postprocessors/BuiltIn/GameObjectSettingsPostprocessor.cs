@@ -53,10 +53,7 @@ namespace AssetsDocumentation
             if (m_Static)
             {
                 StaticEditorFlags flags = GameObjectUtility.GetStaticEditorFlags(gameObject);
-                string[] names = Enum.GetValues(typeof(StaticEditorFlags)).Cast<StaticEditorFlags>()
-                    .Where(flag => flag != 0 && (flags & flag) == flag && IsSingleFlag(flag))
-                    .Select(flag => ObjectNames.NicifyVariableName(flag.ToString()))
-                    .ToArray();
+                string[] names = s_StaticFlags.Where(flag => (flags & flag.Flag) == flag.Flag).Select(flag => flag.Name).ToArray();
                 AppendFact(text, "Static", names.Length == 0 ? "no" : string.Join(", ", names));
             }
 
@@ -66,6 +63,14 @@ namespace AssetsDocumentation
             }
         }
 
-        private static bool IsSingleFlag(StaticEditorFlags flag) => ((int)flag & ((int)flag - 1)) == 0;
+        // As the Inspector names them. Listed rather than read from the enum, which has obsolete aliases.
+        private static readonly (StaticEditorFlags Flag, string Name)[] s_StaticFlags =
+        {
+            (StaticEditorFlags.ContributeGI, "Contribute GI"),
+            (StaticEditorFlags.OccluderStatic, "Occluder Static"),
+            (StaticEditorFlags.OccludeeStatic, "Occludee Static"),
+            (StaticEditorFlags.BatchingStatic, "Batching Static"),
+            (StaticEditorFlags.ReflectionProbeStatic, "Reflection Probe Static"),
+        };
     }
 }

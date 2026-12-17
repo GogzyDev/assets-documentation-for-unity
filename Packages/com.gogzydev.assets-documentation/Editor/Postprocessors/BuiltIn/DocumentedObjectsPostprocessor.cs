@@ -52,18 +52,43 @@ namespace AssetsDocumentation
                 string summary = m_FirstLine ? Summary(entry.Markdown) : string.Empty;
                 if (summary.Length > 0)
                 {
-                    text.Append(": ").Append(Escape(summary));
+                    text.Append(": ").Append(summary);
                 }
 
                 text.Append('\n');
             }
         }
 
-        // The first line with text, without the Markdown that would start a block (a heading, a quote, a list item).
+        // The first paragraph of text, on one line: it's inline Markdown, so links and emphasis keep working. Headings,
+        // tables, code, HTML and the Markdown that starts a block are skipped or removed.
         internal static string Summary(string markdown)
         {
-            string line = markdown.Split('\n').Select(l => l.Trim()).FirstOrDefault(l => l.Length > 0 && l != "---") ?? string.Empty;
-            return line.TrimStart('#', '>', '-', '*', '+', ' ');
+            var paragraph = new List<string>();
+            bool code = false;
+            foreach (string raw in markdown.Split('\n'))
+            {
+                string line = raw.Trim();
+                if (line.StartsWith("```", StringComparison.Ordinal) || line.StartsWith("~~~", StringComparison.Ordinal))
+                {
+                    code = !code;
+                    continue;
+                }
+
+                bool skipped = code || line.StartsWith("#", StringComparison.Ordinal) || line.StartsWith("|", StringComparison.Ordinal) || line.StartsWith("<", StringComparison.Ordinal) || line == "---";
+                if (line.Length == 0 || skipped)
+                {
+                    if (paragraph.Count > 0)
+                    {
+                        break;
+                    }
+
+                    continue;
+                }
+
+                paragraph.Add(line.TrimStart('>', ' ').TrimStart('-', '*', '+').TrimStart());
+            }
+
+            return string.Join(" ", paragraph);
         }
     }
 }

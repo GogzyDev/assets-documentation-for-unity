@@ -196,8 +196,14 @@ namespace AssetsDocumentation
                         ? $"`{property.enumDisplayNames[property.enumValueIndex]}`"
                         : $"`{property.intValue}`";
                 case SerializedPropertyType.Vector2:
+                    return Vector(property.vector2Value.x, property.vector2Value.y);
                 case SerializedPropertyType.Vector3:
+                    return Vector(property.vector3Value.x, property.vector3Value.y, property.vector3Value.z);
                 case SerializedPropertyType.Vector4:
+                    return Vector(property.vector4Value.x, property.vector4Value.y, property.vector4Value.z, property.vector4Value.w);
+                case SerializedPropertyType.Gradient:
+                    Gradient gradient = property.gradientValue;
+                    return gradient == null || gradient.colorKeys.Length == 0 ? "*(empty)*" : string.Join(" ", gradient.colorKeys.Select(key => Swatch(key.color)));
                 case SerializedPropertyType.Vector2Int:
                 case SerializedPropertyType.Vector3Int:
                 case SerializedPropertyType.Rect:
@@ -208,11 +214,36 @@ namespace AssetsDocumentation
                     return $"*(curve, {property.animationCurveValue.length} keys)*";
                 case SerializedPropertyType.ManagedReference:
                     return ManagedReference(context, property, depth);
+                case SerializedPropertyType.Generic when fieldType != null && typeof(UnityEngine.Events.UnityEventBase).IsAssignableFrom(fieldType):
+                    return Listeners(context, property);
                 case SerializedPropertyType.Generic:
                     return property.isArray ? Collection(context, property, fieldType, depth) : Nested(context, property, fieldType, depth);
                 default:
                     return Escape(property.boxedValue?.ToString() ?? property.type);
             }
+        }
+
+        private static string Vector(params float[] components) => "(" + string.Join(", ", components.Select(Number)) + ")";
+
+        // A UnityEvent's persistent listeners, as "Target.Method".
+        private static string Listeners(PostprocessContext context, SerializedProperty property)
+        {
+            SerializedProperty calls = property.FindPropertyRelative("m_PersistentCalls.m_Calls");
+            if (calls == null || calls.arraySize == 0)
+            {
+                return "*(no listeners)*";
+            }
+
+            var listeners = new List<string>();
+            for (int i = 0; i < calls.arraySize; i++)
+            {
+                SerializedProperty call = calls.GetArrayElementAtIndex(i);
+                Object target = call.FindPropertyRelative("m_Target").objectReferenceValue;
+                string method = call.FindPropertyRelative("m_MethodName").stringValue;
+                listeners.Add((target == null ? "*(none)*" : context.Link(target)) + (string.IsNullOrEmpty(method) ? string.Empty : $".`{method}`"));
+            }
+
+            return string.Join(", ", listeners);
         }
 
         private static string Collection(PostprocessContext context, SerializedProperty property, Type fieldType, int depth)

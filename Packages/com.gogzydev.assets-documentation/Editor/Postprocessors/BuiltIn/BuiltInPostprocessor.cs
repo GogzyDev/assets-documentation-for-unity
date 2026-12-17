@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using UnityEditor;
 using UnityEngine;
 
 namespace AssetsDocumentation
@@ -96,8 +97,34 @@ namespace AssetsDocumentation
         /// <summary>A colour as a swatch and its hex code.</summary>
         protected static string Swatch(Color color)
         {
+            // An HDR colour is shown as its normalised colour and its intensity, as the colour picker does.
+            float intensity = Mathf.Max(color.r, Mathf.Max(color.g, color.b));
+            if (intensity > 1f)
+            {
+                Color normalised = new Color(color.r / intensity, color.g / intensity, color.b / intensity, color.a);
+                return Swatch(normalised) + $" × {Number(intensity)}";
+            }
+
             string hex = ColorUtility.ToHtmlStringRGBA(color);
             return $"<span style=\"color: #{hex.Substring(0, 6)}\">■</span> `#{hex}`";
+        }
+
+        /// <summary>
+        /// The root of the prefab asset a prefab instance root was made from. Following each object to its source until
+        /// a root is reached skips the prefabs it's nested in: an instance in a scene, or nested in another prefab,
+        /// resolves to its own prefab, not the outer one.
+        /// </summary>
+        protected static GameObject PrefabOf(GameObject instanceRoot)
+        {
+            for (GameObject source = PrefabUtility.GetCorrespondingObjectFromSource(instanceRoot); source != null; source = PrefabUtility.GetCorrespondingObjectFromSource(source))
+            {
+                if (source.transform.parent == null)
+                {
+                    return source;
+                }
+            }
+
+            return null;
         }
     }
 }

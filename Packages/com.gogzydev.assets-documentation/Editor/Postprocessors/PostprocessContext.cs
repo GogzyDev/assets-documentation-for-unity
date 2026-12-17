@@ -221,9 +221,13 @@ namespace AssetsDocumentation
 
             // Unity's Scripting API covers the engine modules; packages (UnityEngine.UI, ...) have their own manuals.
             string assembly = type.Assembly.GetName().Name;
-            if (assembly.StartsWith("UnityEngine.", StringComparison.Ordinal) && assembly.EndsWith("Module", StringComparison.Ordinal) && type.IsPublic)
+            // Pages are named by the namespace below UnityEngine ("AI.NavMeshAgent"), with "_" for a generic's backtick.
+            string ns = type.Namespace ?? string.Empty;
+            bool engine = ns == "UnityEngine" || ns.StartsWith("UnityEngine.", StringComparison.Ordinal);
+            if (engine && assembly.StartsWith("UnityEngine.", StringComparison.Ordinal) && assembly.EndsWith("Module", StringComparison.Ordinal) && type.IsPublic)
             {
-                return $"[{text}](https://docs.unity3d.com/ScriptReference/{type.Name}.html)";
+                string page = (ns.Length > "UnityEngine".Length ? ns.Substring("UnityEngine.".Length) + "." : string.Empty) + type.Name.Replace('`', '_');
+                return $"[{text}](https://docs.unity3d.com/ScriptReference/{page}.html)";
             }
 
             return text;

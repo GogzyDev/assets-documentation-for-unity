@@ -123,10 +123,21 @@ namespace AssetsDocumentation
                 text.Append("- Changed ").Append(Describe(root, instance)).Append('\n');
                 if (m_Overrides == OverrideDetail.Properties)
                 {
+                    using var serialized = new SerializedObject(instance);
                     foreach (PropertyModification modification in ModificationsOf(root, instance))
                     {
-                        string value = modification.objectReference != null ? context.Link(modification.objectReference) : Escape(modification.value);
-                        text.Append("  - ").Append(Escape(modification.propertyPath)).Append(": ").Append(value).Append('\n');
+                        // An array's size is implied by its changed items.
+                        if (modification.propertyPath.EndsWith(".Array.size", StringComparison.Ordinal))
+                        {
+                            continue;
+                        }
+
+                        SerializedProperty property = serialized.FindProperty(modification.propertyPath);
+                        string value = modification.objectReference != null ? context.Link(modification.objectReference)
+                            : property?.propertyType == SerializedPropertyType.Boolean ? YesNo(modification.value == "1")
+                            : property?.propertyType == SerializedPropertyType.Enum && int.TryParse(modification.value, out int index) && index >= 0 && index < property.enumDisplayNames.Length ? $"`{property.enumDisplayNames[index]}`"
+                            : Escape(modification.value);
+                        text.Append("  - ").Append(Escape(Readable(modification.propertyPath))).Append(": ").Append(value).Append('\n');
                     }
                 }
             }
@@ -156,6 +167,19 @@ namespace AssetsDocumentation
                 .Where(modification => modification.target == source && !PrefabUtility.IsDefaultOverride(modification));
         }
 
+        // "m_Materials.Array.data[0]" reads as "Materials[0]", "m_LocalScale.x" as "Local Scale.x".
+        private static string Readable(string propertyPath)
+        {
+            string path = propertyPath.Replace(".Array.data[", "[");
+            return string.Join(".", path.Split('.').Select(part =>
+            {
+                int bracket = part.IndexOf('[');
+                string name = bracket < 0 ? part : part.Substring(0, bracket);
+                string nice = name.Length <= 1 ? name : ObjectNames.NicifyVariableName(name);
+                return bracket < 0 ? nice : nice + part.Substring(bracket);
+            }));
+        }
+
         private static void Count(List<string> parts, int count, string what)
         {
             if (count > 0)
@@ -178,11 +202,25 @@ namespace AssetsDocumentation
         private static string PathOf(GameObject root, GameObject gameObject) =>
             gameObject == null ? "?" : gameObject == root ? root.name : root.name + "/" + AnimationUtility.CalculateTransformPath(gameObject.transform, root.transform);
 
+        private static bool InNestedPrefab(GameObject root, GameObject gameObject)
+        {
+            for (Transform parent = gameObject.transform.parent; parent != null && parent.gameObject != root; parent = parent.parent)
+            {
+                if (PrefabUtility.IsAnyPrefabInstanceRoot(parent.gameObject))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         private static void AppendNested(PostprocessContext context, StringBuilder text, GameObject root)
         {
+            // Prefabs nested in a nested prefab are listed on that prefab's page.
             List<GameObject> nested = root.GetComponentsInChildren<Transform>(true)
                 .Select(t => t.gameObject)
-                .Where(g => g != root && PrefabUtility.IsAnyPrefabInstanceRoot(g))
+                .Where(g => g != root && PrefabUtility.IsAnyPrefabInstanceRoot(g) && !InNestedPrefab(root, g))
                 .ToList();
             if (nested.Count == 0)
             {
@@ -192,11 +230,11 @@ namespace AssetsDocumentation
             text.Append("\n**Nested prefabs:**\n\n");
             foreach (GameObject instance in nested)
             {
-                GameObject source = PrefabUtility.GetCorrespondingObjectFromSource(instance);
+                GameObject source = PrefabOf(instance);
                 text.Append("- ").Append(Escape(PathOf(root, instance)));
                 if (source != null)
                 {
-                    text.Append(": ").Append(context.Link(source.transform.root.gameObject));
+                    text.Append(": ").Append(context.Link(source));
                 }
 
                 text.Append('\n');

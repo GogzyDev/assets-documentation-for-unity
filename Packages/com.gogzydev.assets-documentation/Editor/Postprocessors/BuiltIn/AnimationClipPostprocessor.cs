@@ -78,7 +78,20 @@ namespace AssetsDocumentation
         {
             int dot = propertyName.LastIndexOf('.');
             string name = dot > 0 && propertyName.Length - dot == 2 && "xyzwrgba".IndexOf(propertyName[dot + 1]) >= 0 ? propertyName.Substring(0, dot) : propertyName;
-            return name.StartsWith("m_", StringComparison.Ordinal) ? name.Substring(2) : name;
+            switch (name)
+            {
+                case "m_LocalPosition":
+                    return "Position";
+                case "m_LocalRotation":
+                case "localEulerAngles":
+                case "localEulerAnglesRaw":
+                case "localEulerAnglesBaked":
+                    return "Rotation";
+                case "m_LocalScale":
+                    return "Scale";
+            }
+
+            return ObjectNames.NicifyVariableName(name);
         }
 
         private static string Parameter(PostprocessContext context, AnimationEvent e)
