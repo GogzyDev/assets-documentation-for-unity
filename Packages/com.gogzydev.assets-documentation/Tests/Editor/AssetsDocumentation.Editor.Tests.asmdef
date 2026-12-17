@@ -3,6 +3,7 @@
     "rootNamespace": "AssetsDocumentation.Tests",
     "references": [
         "AssetsDocumentation.Editor",
+        "AssetsDocumentation.TestFixtures",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

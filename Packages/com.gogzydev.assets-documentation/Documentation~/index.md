@@ -61,6 +61,27 @@ reads, or its settings. Until then the page shows it as last generated, with a b
 isn't open loads the scene in the background, as saved. The cache is in `Library/`, so it never shows in version
 control.
 
+#### Built-in postprocessors
+
+| Postprocessor | Applies to | Writes |
+| --- | --- | --- |
+| Components | GameObjects | The components on it, and optionally on its children. |
+| Prefab | Prefabs and prefab instances | Its kind, its prefab or base prefabs, its overrides and the prefabs nested in it. |
+| Hierarchy | GameObjects with children | Its children as a tree, to a chosen depth, linking those that are documented. |
+| GameObject Settings | GameObjects | Its tag, layer, static flags and whether it's active. |
+| Serialized Fields | ScriptableObjects, and GameObjects with a script of yours | A table of fields: type, tooltip and value. On a GameObject, choose the script in its settings. |
+| Texture | Textures | Size, import settings and the format of each platform with its own settings. |
+| Sprite | Sprites, and textures imported as sprites | Each sprite's rect, pivot and border, and the sprite atlas it's packed in. |
+| Model | Models | Meshes with their vertex and triangle counts, materials, rig and animation clips. |
+| Material | Materials | Shader, render queue, keywords and property values (by default only those changed from the shader's). |
+| Audio Clip | Audio clips | Length, channels, frequency, and load and compression settings per platform. |
+| Animation Clip | Animation clips | Length, frame rate, looping, events and animated properties. |
+| Documented Objects | Scenes, prefabs and models | Links to the documented objects in it, with the first line of each. |
+| Folder Contents | Folders | What's in it, grouped by kind, linking what's documented. |
+
+Texture and Audio Clip show the import settings, not the result: the format in use and memory size depend on the
+platform the editor is switched to.
+
 #### Writing a postprocessor
 
 Extend `DocumentationPostprocessor` in an editor assembly. Its serialized fields are its settings:

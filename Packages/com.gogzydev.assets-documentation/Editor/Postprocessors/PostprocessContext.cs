@@ -33,13 +33,16 @@ namespace AssetsDocumentation
 
         internal IReadOnlyCollection<(DependencyKind Kind, string Key)> Dependencies => m_Dependencies;
 
-        /// <summary>Declares that the output reads <paramref name="asset"/>, an asset or an object stored in one.</summary>
+        /// <summary>
+        /// Declares that the output reads <paramref name="asset"/>: an asset, or an object stored in one, such as a
+        /// GameObject in a scene, which stands for its whole scene.
+        /// </summary>
         public void DependsOnAsset(Object asset)
         {
-            string path = asset != null ? AssetDatabase.GetAssetPath(asset) : null;
-            if (!string.IsNullOrEmpty(path))
+            string guid = GuidOf(asset);
+            if (guid != null)
             {
-                DependsOnAsset(AssetDatabase.GUIDFromAssetPath(path));
+                m_Dependencies.Add((DependencyKind.Asset, guid));
             }
         }
 
@@ -58,23 +61,23 @@ namespace AssetsDocumentation
         /// </summary>
         public void DependsOnAssetPath(Object asset)
         {
-            string path = asset != null ? AssetDatabase.GetAssetPath(asset) : null;
-            if (!string.IsNullOrEmpty(path))
+            string guid = GuidOf(asset);
+            if (guid != null)
             {
-                m_Dependencies.Add((DependencyKind.AssetPath, AssetDatabase.AssetPathToGUID(path)));
+                m_Dependencies.Add((DependencyKind.AssetPath, guid));
             }
         }
 
         /// <summary>
         /// Declares that the output shows which objects of <paramref name="asset"/> are documented, with their names
-        /// and the first line of their documentation.
+        /// and the first line of their documentation. An object stored in an asset stands for that asset.
         /// </summary>
         public void DependsOnDocumentation(Object asset)
         {
-            string path = asset != null ? AssetDatabase.GetAssetPath(asset) : null;
-            if (!string.IsNullOrEmpty(path))
+            string guid = GuidOf(asset);
+            if (guid != null)
             {
-                m_Dependencies.Add((DependencyKind.Documentation, AssetDatabase.AssetPathToGUID(path)));
+                m_Dependencies.Add((DependencyKind.Documentation, guid));
             }
         }
 
@@ -127,6 +130,9 @@ namespace AssetsDocumentation
                 }
             }
         }
+
+        /// <summary>As <see cref="DependsOnDocumentation"/>, by the asset's GUID, for assets that aren't loaded.</summary>
+        internal void DependsOnDocumentation(string assetGuid) => m_Dependencies.Add((DependencyKind.Documentation, assetGuid));
 
         /// <summary>Declares that the output reads a file outside the asset database, by its path in the project.</summary>
         internal void DependsOnFile(string projectPath) => m_Dependencies.Add((DependencyKind.File, projectPath.Replace('\\', '/')));
@@ -221,6 +227,18 @@ namespace AssetsDocumentation
             }
 
             return text;
+        }
+
+        // The asset an object is stored in: its own path for an asset, its scene or prefab otherwise.
+        private static string GuidOf(Object target)
+        {
+            string path = target != null ? AssetDatabase.GetAssetPath(target) : null;
+            if (!string.IsNullOrEmpty(path))
+            {
+                return AssetDatabase.AssetPathToGUID(path);
+            }
+
+            return target != null && DocumentId.TryGetStored(target, out string guid, out _) ? guid : null;
         }
 
         // A precompiled assembly in the project is a plugin asset named after it.

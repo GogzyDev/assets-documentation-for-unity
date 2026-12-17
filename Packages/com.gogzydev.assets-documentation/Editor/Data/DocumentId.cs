@@ -76,8 +76,7 @@ namespace AssetsDocumentation
                 return false;
             }
 
-            GlobalObjectId globalId = GlobalObjectId.GetGlobalObjectIdSlow(target);
-            if (globalId.identifierType == 0 || globalId.assetGUID.Empty())
+            if (!TryGetStored(target, out string assetGuid, out ulong fileId))
             {
                 problem = target is GameObject gameObject && gameObject.scene.IsValid() && string.IsNullOrEmpty(gameObject.scene.path)
                     ? "This scene hasn't been saved yet. Save it, then document its objects."
@@ -85,17 +84,35 @@ namespace AssetsDocumentation
                 return false;
             }
 
-            ulong fileId = globalId.targetPrefabId == 0
+            id = new DocumentId(assetGuid, IsMainAsset(target, new GUID(assetGuid)) ? 0 : fileId);
+            problem = null;
+            return true;
+        }
+
+        /// <summary>
+        /// Where <paramref name="target"/>, any object including a component, is stored: its asset's GUID and its
+        /// combined file id there, the same in every view of the object. False for an object that isn't saved.
+        /// </summary>
+        internal static bool TryGetStored(Object target, out string assetGuid, out ulong fileId)
+        {
+            GlobalObjectId globalId = GlobalObjectId.GetGlobalObjectIdSlow(target);
+            if (target == null || globalId.identifierType == 0 || globalId.assetGUID.Empty())
+            {
+                assetGuid = null;
+                fileId = 0;
+                return false;
+            }
+
+            assetGuid = globalId.assetGUID.ToString();
+            fileId = globalId.targetPrefabId == 0
                 ? globalId.targetObjectId
                 : (globalId.targetObjectId ^ globalId.targetPrefabId) & k_FileIdMask;
-            id = new DocumentId(globalId.assetGUID.ToString(), IsMainAsset(target, globalId) ? 0 : fileId);
-            problem = null;
             return true;
         }
 
         // An asset object knows whether it's the main asset. A prefab's root opened in Prefab Mode isn't an asset
         // object, but it is the prefab asset: the root GameObject of anything stored in a prefab.
-        private static bool IsMainAsset(Object target, GlobalObjectId globalId)
+        private static bool IsMainAsset(Object target, GUID assetGuid)
         {
             if (EditorUtility.IsPersistent(target))
             {
@@ -104,7 +121,7 @@ namespace AssetsDocumentation
 
             return target is GameObject gameObject
                 && gameObject.transform.parent == null
-                && AssetDatabase.GetMainAssetTypeFromGUID(globalId.assetGUID) == typeof(GameObject);
+                && AssetDatabase.GetMainAssetTypeFromGUID(assetGuid) == typeof(GameObject);
         }
 
         public bool Equals(DocumentId other) => AssetGuid == other.AssetGuid && FileId == other.FileId;

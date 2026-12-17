@@ -45,7 +45,8 @@ namespace AssetsDocumentation
         private ToolbarButton m_InsertLink;
         private double m_LastInsertLink;
 
-        private DocumentId Id => DocumentId.TryParse(m_Guid, m_Key, out DocumentId id) ? id : default;
+        /// <summary>The document this window edits; settings drawers use it to find the documented object.</summary>
+        internal DocumentId Id => DocumentId.TryParse(m_Guid, m_Key, out DocumentId id) ? id : default;
 
         /// <summary>Opens the edit window of <paramref name="id"/>, or focuses it when it's already open.</summary>
         public static DocumentationEditWindow Open(DocumentId id)
