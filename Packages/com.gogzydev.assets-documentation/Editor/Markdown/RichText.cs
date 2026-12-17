@@ -21,8 +21,12 @@ namespace AssetsDocumentation
         public static string MarkOpen => EditorGUIUtility.isProSkin ? "<mark=#FFE16440>" : "<mark=#FFD70070>";
 
         // Fixed colours, not EditorStyles.linkLabel: EditorStyles is null in batchmode, where exports render pages.
-        public static string LinkOpen(string url) =>
-            $"<link=\"{url?.Replace("\"", "%22")}\">{(EditorGUIUtility.isProSkin ? "<color=#81B4FF>" : "<color=#0645AD>")}<u>";
+        // A broken link keeps its underline in the error colour.
+        public static string LinkOpen(string url, bool broken = false)
+        {
+            string color = broken ? (EditorGUIUtility.isProSkin ? "#FF6A6A" : "#C62828") : EditorGUIUtility.isProSkin ? "#81B4FF" : "#0645AD";
+            return $"<link=\"{url?.Replace("\"", "%22")}\"><color={color}><u>";
+        }
 
         /// <summary>Makes text show as written: a <c>&lt;</c> would otherwise start a rich text tag.</summary>
         public static string Escape(string text) => string.IsNullOrEmpty(text) ? text : text.Replace("<", k_EscapedLessThan);

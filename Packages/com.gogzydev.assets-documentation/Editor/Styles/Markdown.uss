@@ -69,7 +69,9 @@
     background-color: var(--unity-colors-box-background);
 }
 
+/* pre-wrap keeps indentation; long lines still wrap instead of overflowing. */
 .md-code-block__text {
+    white-space: pre-wrap;
     font-size: 11px;
     -unity-font-definition: resource("Fonts/RobotoMono/RobotoMono-Regular SDF.asset");
 }
@@ -153,6 +155,11 @@
     margin-top: 8px;
     margin-bottom: 8px;
     background-color: var(--unity-colors-separator-background);
+}
+
+/* An empty line made with <br> on a line of its own. */
+.md-blank-line {
+    height: 14px;
 }
 
 /* Links */

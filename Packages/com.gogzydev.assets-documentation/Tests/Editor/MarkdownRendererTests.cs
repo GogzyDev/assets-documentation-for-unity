@@ -26,7 +26,7 @@ namespace AssetsDocumentation.Tests
             {
                 "md-heading-1", "md-heading-2", "md-heading-3", "md-heading-4", "md-heading-5", "md-heading-6",
                 "md-paragraph", "md-tight", "md-list", "md-quote", "md-table-header", "md-table-cell--center",
-                "md-table-cell--right", "md-code-block", "md-rule", "md-details", "md-html-div", "md-html-p",
+                "md-table-cell--right", "md-code-block", "md-rule", "md-details", "md-html-div", "md-html-p", "md-blank-line",
             };
             Assert.That(classes.Where(name => page.Q(className: name) == null), Is.Empty, "Missing elements");
 

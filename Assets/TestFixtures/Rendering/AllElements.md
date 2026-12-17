@@ -47,6 +47,8 @@ Inline HTML: <b>b</b> <strong>strong</strong> <i>i</i> <em>em</em> <u>u</u> <s>s
 
 <!-- a comment shows nothing -->
 
+<br>
+
 <div style="background-color: rgba(255, 128, 0, 0.2); padding: 6px 10px; margin: 4px 0; border: 1px solid orange; border-radius: 4px">
 
 A **Markdown** paragraph inside a div.

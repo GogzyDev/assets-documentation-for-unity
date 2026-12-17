@@ -27,11 +27,6 @@ namespace AssetsDocumentation
         private static readonly MarkdownPipeline s_Pipeline = new MarkdownPipelineBuilder().UsePipeTables().Build();
 
         /// <summary>
-        /// Raised when a link that isn't a web address is clicked. Web addresses open in the browser.
-        /// </summary>
-        public static event Action<string> LinkClicked;
-
-        /// <summary>
         /// Renders <paramref name="markdown"/>. Anything that renders differently from what was written (an unsupported
         /// tag or style, an image that isn't in the project) is added to <paramref name="problems"/>.
         /// </summary>
@@ -70,7 +65,10 @@ namespace AssetsDocumentation
                 return;
             }
 
-            LinkClicked?.Invoke(url);
+            if (Link.TryParse(url, out Link link))
+            {
+                LinkTargets.Open(link);
+            }
         }
 
         // Tight: a paragraph in a list item or table cell, rendered without paragraph spacing.

@@ -94,3 +94,86 @@
 .ad-project__name--missing {
     color: var(--unity-colors-error-text);
 }
+
+/* Picker popup */
+
+.ad-picker__title {
+    padding: 4px 6px 2px 6px;
+}
+
+.ad-picker__search {
+    width: auto;
+    margin: 2px 4px 4px 4px;
+}
+
+.ad-picker__label {
+    padding-left: 6px;
+    flex-shrink: 0;
+}
+
+.ad-picker__detail {
+    padding-left: 6px;
+    flex-shrink: 1;
+    overflow: hidden;
+    color: var(--unity-colors-preview-text);
+}
+
+.ad-picker__count {
+    padding: 2px 6px;
+    font-size: 10px;
+    color: var(--unity-colors-preview-text);
+}
+
+/* Markdown reference */
+
+.ad-reference__section {
+    font-size: 14px;
+    -unity-font-style: bold;
+    margin: 12px 8px 4px 8px;
+    padding-bottom: 2px;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--unity-colors-default-border);
+}
+
+.ad-reference__row {
+    flex-direction: row;
+    padding: 4px 0;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--unity-colors-alternated_rows-background);
+}
+
+.ad-reference__column {
+    flex-grow: 1;
+    flex-basis: 0;
+    flex-shrink: 1;
+}
+
+.ad-reference__title {
+    margin: 0 8px;
+    -unity-font-style: bold;
+    color: var(--unity-colors-preview-text);
+}
+
+.ad-reference__source {
+    margin: 2px 8px;
+    white-space: pre-wrap;
+    font-size: 11px;
+    -unity-font-definition: resource("Fonts/RobotoMono/RobotoMono-Regular SDF.asset");
+}
+
+.ad-reference__manual {
+    align-self: flex-start;
+    margin: 12px 8px;
+}
+
+.ad-help-button {
+    width: 22px;
+    padding: 0;
+    justify-content: center;
+    align-items: center;
+}
+
+.ad-help-button__icon {
+    width: 16px;
+    height: 16px;
+}

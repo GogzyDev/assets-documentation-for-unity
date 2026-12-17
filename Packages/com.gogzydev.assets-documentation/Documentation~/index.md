@@ -22,6 +22,30 @@ saved can't be documented yet; the row says so until you save the scene.
 Project window. Double-click an entry to edit it; right-click to select its object or remove its documentation.
 **Remove Orphans** finds documentation whose object no longer exists and removes it after you confirm.
 
+### Links
+
+Link to things in the project with an ordinary Markdown link whose address names the target:
+
+| Link to | Write | Clicking it |
+| --- | --- | --- |
+| an asset or folder | `[Crate](asset:<guid>)` | selects it |
+| an object in a scene or prefab | `[Lid](asset:<guid>/<fileId>)` | selects it, opening its scene first if you agree |
+| a type | `[Player](type:Game.Player)` | opens its script |
+| a member | `[Jump](member:Game.Player.Jump)` | opens its script at the member |
+| a file | `[Guide](file:Docs/guide.md)` | opens the file |
+
+You rarely type these: drag assets, scene objects or scripts from the Project or Hierarchy window into the edit
+window's text, or press **Ctrl+K** (Cmd+K on macOS) or click **Insert Link** to pick an asset, a type, a member or a
+file. The pickers work from the keyboard: type to filter, use the arrow keys, press Enter to pick or Escape to go back
+to the text. The link goes in at the caret, and selected text becomes its text; a dragged script links to its type.
+Change the shortcut in **Edit > Shortcuts**, under Assets Documentation.
+
+Links name their target, not a page, so they work in the editor before anything is exported, and keep working when
+the target is renamed or moved. A link whose target was deleted shows in red, and the edit window lists it.
+
+Type and member names are written as in DocFX: nested types joined with a dot, generic types with their number of
+type parameters (``Pool`1``), constructors as `#ctor`. Overloads of a method share one link.
+
 ### Preferences
 
 **Edit > Preferences > Assets Documentation** (Unity > Settings on macOS) sets, for you only:
@@ -60,6 +84,13 @@ inline code, links, lists, quotes, tables, code blocks, rules and line breaks.
 
 Images load from the project only: use a project path such as `![Diagram](Assets/Docs/diagram.png)`. The editor
 never downloads anything, so a web address shows the image's alt text instead.
+
+Line breaks follow standard Markdown, as on any documentation site: a single Enter joins the lines into one
+paragraph, and a blank line starts a new paragraph; several blank lines count as one. To break a line inside a
+paragraph, end it with a backslash `\` or write `<br>`. For extra space between paragraphs, put `<br>` on a line of
+its own, with blank lines around it.
+
+The **?** button in the edit window opens a Markdown reference: everything you can write, beside how it shows.
 
 ### HTML
 

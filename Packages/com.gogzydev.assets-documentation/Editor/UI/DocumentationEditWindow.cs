@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
+using UnityEditor.ShortcutManagement;
+using UnityEditor.UIElements;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -17,6 +19,7 @@ namespace AssetsDocumentation
     internal sealed class DocumentationEditWindow : EditorWindow
     {
         private const long k_PreviewDelayMs = 200;
+        private const string k_InsertLinkShortcut = "Assets Documentation/Insert Link";
 
         [SerializeField] private string m_Guid;
         [SerializeField] private string m_Key;
@@ -30,6 +33,9 @@ namespace AssetsDocumentation
         private Button m_Save;
         private IVisualElementScheduledItem m_PendingPreview;
         private string m_Saved;
+        private LinkAuthoring m_Links;
+        private ToolbarButton m_InsertLink;
+        private double m_LastInsertLink;
 
         private DocumentId Id => DocumentId.TryParse(m_Guid, m_Key, out DocumentId id) ? id : default;
 
@@ -69,9 +75,60 @@ namespace AssetsDocumentation
         {
             saveChangesMessage = "This documentation has unsaved changes. Save them?";
             DocumentationStore.Changed += OnStoreChanged;
+            ShortcutManager.instance.shortcutBindingChanged += OnShortcutBindingChanged;
         }
 
-        private void OnDisable() => DocumentationStore.Changed -= OnStoreChanged;
+        private void OnDisable()
+        {
+            DocumentationStore.Changed -= OnStoreChanged;
+            ShortcutManager.instance.shortcutBindingChanged -= OnShortcutBindingChanged;
+        }
+
+        [Shortcut(k_InsertLinkShortcut, typeof(DocumentationEditWindow), KeyCode.K, ShortcutModifiers.Action)]
+        private static void InsertLinkShortcut(ShortcutArguments args) => (args.context as DocumentationEditWindow)?.InsertLink();
+
+        // Both the Shortcut Manager and the window's own key handler may see the same press; act once.
+        private void InsertLink()
+        {
+            if (m_Links == null || EditorApplication.timeSinceStartup - m_LastInsertLink < 0.3)
+            {
+                return;
+            }
+
+            m_LastInsertLink = EditorApplication.timeSinceStartup;
+            m_Links.ShowInsertMenu(m_InsertLink);
+        }
+
+        // The Shortcut Manager leaves key presses alone while a text field is being edited, so the field checks the
+        // binding itself; reading the binding keeps it rebindable in Edit > Shortcuts.
+        private static bool IsInsertLinkKey(KeyDownEvent evt)
+        {
+            List<KeyCombination> sequence = ShortcutManager.instance.GetShortcutBinding(k_InsertLinkShortcut).keyCombinationSequence.ToList();
+            return sequence.Count == 1
+                && sequence[0].keyCode == evt.keyCode
+                && sequence[0].action == evt.actionKey
+                && sequence[0].shift == evt.shiftKey
+                && sequence[0].alt == evt.altKey;
+        }
+
+        private void OnShortcutBindingChanged(ShortcutBindingChangedEventArgs args)
+        {
+            if (args.shortcutId == k_InsertLinkShortcut)
+            {
+                UpdateInsertLinkLabel();
+            }
+        }
+
+        private void UpdateInsertLinkLabel()
+        {
+            if (m_InsertLink == null)
+            {
+                return;
+            }
+
+            ShortcutBinding binding = ShortcutManager.instance.GetShortcutBinding(k_InsertLinkShortcut);
+            m_InsertLink.text = binding.Equals(ShortcutBinding.empty) ? "Insert Link" : $"Insert Link ({binding})";
+        }
 
         private void CreateGUI()
         {
@@ -80,9 +137,18 @@ namespace AssetsDocumentation
             var toolbar = new VisualElement().WithClass("ad-toolbar").WithClass("ad-window__toolbar");
             m_Title = new Label().WithClass("ad-edit__title").WithClass("ad-grow");
             toolbar.Add(m_Title);
+            m_InsertLink = new ToolbarButton(InsertLink)
+            {
+                tooltip = "Link to an asset, a type, a member or a file. You can also drag assets, scene objects and scripts into the text.",
+            };
+            toolbar.Add(m_InsertLink);
+            UpdateInsertLinkLabel();
             toolbar.Add(new Button(() => DocumentTargets.Reveal(Id)) { text = "Select", tooltip = "Select the documented object." });
             m_Save = new Button(SaveChanges) { text = "Save", tooltip = "Save the documentation (Ctrl+S)." };
             toolbar.Add(m_Save);
+            var help = new ToolbarButton(SyntaxReferenceWindow.Open) { tooltip = "Markdown reference: what you can write, and how it shows." }.WithClass("ad-help-button");
+            help.Add(new Image { image = EditorGUIUtility.IconContent("_Help").image }.WithClass("ad-help-button__icon"));
+            toolbar.Add(help);
             rootVisualElement.Add(toolbar);
 
             var split = new TwoPaneSplitView(0, 360, TwoPaneSplitViewOrientation.Horizontal).WithClass("ad-grow");
@@ -94,6 +160,7 @@ namespace AssetsDocumentation
                 m_PendingPreview = m_Preview.schedule.Execute(UpdatePreview).StartingIn(k_PreviewDelayMs);
             });
             split.Add(m_Source);
+            m_Links = LinkAuthoring.Attach(this, m_Source);
 
             var right = new VisualElement();
             m_Preview = new ScrollView().WithClass("ad-grow");
@@ -108,6 +175,11 @@ namespace AssetsDocumentation
                 if (evt.keyCode == KeyCode.S && evt.actionKey)
                 {
                     SaveChanges();
+                    evt.StopPropagation();
+                }
+                else if (IsInsertLinkKey(evt))
+                {
+                    InsertLink();
                     evt.StopPropagation();
                 }
             }, TrickleDown.TrickleDown);

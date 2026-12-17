@@ -15,7 +15,8 @@ namespace AssetsDocumentation.Tests
 {
     /// <summary>
     /// Documents copies of the fixtures in <c>Assets/TestFixtures/Documentation</c> and checks that documentation
-    /// follows its objects through renames, moves and deletes without touching the project.
+    /// follows its objects through renames, moves and deletes without touching the project, and that links lead to
+    /// their targets until those are deleted.
     /// </summary>
     internal sealed class DocumentationStoreTests
     {
@@ -236,6 +237,70 @@ namespace AssetsDocumentation.Tests
         }
 
         private T Load<T>(string name) where T : Object => AssetDatabase.LoadAssetAtPath<T>($"{k_Copy}/{name}");
+
+        [TestCase("asset:18044f776a9609a189a16c37330f9023", true)]
+        [TestCase("asset:18044f776a9609a189a16c37330f9023/2061453613180281307", true)]
+        [TestCase("type:Game.Pool`1", true)]
+        [TestCase("member:Game.Player.#ctor", true)]
+        [TestCase("file:Docs/User guide.md", true)]
+        [TestCase("asset:not-a-guid", false)]
+        [TestCase("asset:18044f776a9609a189a16c37330f9023/0", false)]
+        [TestCase("https://unity.com", false)]
+        [TestCase("type:", false)]
+        public void Link_ParsesOnlyItsOwnSchemes_AndWritesBackTheSameUrl(string url, bool isLink)
+        {
+            Assert.That(Link.TryParse(url, out Link link), Is.EqualTo(isLink));
+            if (isLink)
+            {
+                Assert.That(link.Url, Is.EqualTo(url));
+            }
+        }
+
+        [Test]
+        public void Links_LeadToTheirTargets_AndShowAsBrokenOnceTheyAreDeleted()
+        {
+            Scene level = OpenScene("Level.unity");
+            Object[] objects = { Load<TextAsset>("Notes.txt"), Load<GameObject>("Crate.prefab").transform.Find("Lid").gameObject, Find(level, "Door/Hinge") };
+            Link[] objectLinks = objects.Select(target => Parsed(LinkAuthoring.LinkFor(target, out _, out string problem) ?? throw new AssertionException(problem))).ToArray();
+            Link type = Parsed(Link.ForType(typeof(LinkedType)));
+            Link member = Parsed(Link.ForMember(typeof(LinkedType).GetMethod(nameof(LinkedType.Jump))));
+            Link file = Parsed(Link.ForFile($"{k_Copy}/Notes.txt"));
+
+            for (int i = 0; i < objects.Length; i++)
+            {
+                Assert.That(LinkTargets.Find(objectLinks[i]), Is.SameAs(objects[i]), objects[i].name);
+            }
+
+            Assert.That(new[] { type, member, file }.Concat(objectLinks).Where(link => !LinkTargets.Exists(link, out _)), Is.Empty);
+            MonoScript script = ProjectTypes.ScriptOf(typeof(LinkedType), out int line);
+            Assert.That(AssetDatabase.GetAssetPath(script), Does.EndWith("DocumentationStoreTests.cs"));
+            Assert.That(line, Is.GreaterThan(0), "A type declared beside others is found by its declaration.");
+
+            AssetDatabase.DeleteAsset($"{k_Copy}/Notes.txt");
+            Object.DestroyImmediate(Find(level, "Door/Hinge"));
+            EditorSceneManager.SaveScene(level);
+            EditorSceneManager.CloseScene(level, true);
+            GameObject crate = PrefabUtility.LoadPrefabContents($"{k_Copy}/Crate.prefab");
+            Object.DestroyImmediate(crate.transform.Find("Lid").gameObject);
+            PrefabUtility.SaveAsPrefabAsset(crate, $"{k_Copy}/Crate.prefab");
+            PrefabUtility.UnloadPrefabContents(crate);
+            Link missingType = Parsed(Link.TryParse("type:AssetsDocumentation.Tests.NoSuchType", out Link parsed) ? parsed : default);
+
+            Assert.That(objectLinks.Append(file).Append(missingType).Where(link => LinkTargets.Exists(link, out _)), Is.Empty, "Links to deleted targets still resolve.");
+            var problems = new List<string>();
+            MarkdownRenderer.Render(LinkAuthoring.Markdown("Notes", objectLinks[0]) + " and " + LinkAuthoring.Markdown("Player", type), problems);
+            Assert.That(problems, Has.Count.EqualTo(1).And.Some.Contains("is broken: its asset no longer exists"));
+
+            static Link Parsed(Link link) => Link.TryParse(link.Url, out Link read) ? read : throw new AssertionException("Couldn't read back " + link.Url);
+        }
+
+        /// <summary>A type for links to point at; declared beside the tests, so finding its script needs the source scan.</summary>
+        internal sealed class LinkedType
+        {
+            public void Jump()
+            {
+            }
+        }
 
         private Scene OpenScene(string name)
         {

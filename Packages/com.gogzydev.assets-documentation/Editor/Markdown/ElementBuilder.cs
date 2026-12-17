@@ -60,9 +60,22 @@ namespace AssetsDocumentation
 
         public void AppendText(string text) => m_Run.Append(RichText.Escape(text));
 
-        public void BeginLink(string url) => m_Run.Append(RichText.LinkOpen(url));
+        public void BeginLink(string url) => m_Run.Append(LinkOpen(url));
 
         public void EndLink() => m_Run.Append(RichText.LINK_CLOSE);
+
+        // A link to a project target that no longer exists shows as broken and is reported.
+        private string LinkOpen(string url)
+        {
+            bool broken = Link.TryParse(url, out Link link) && !LinkTargets.Exists(link, out string problem) && Report(problem);
+            return RichText.LinkOpen(url, broken);
+
+            bool Report(string why)
+            {
+                m_Problems.Add($"The link {url} is broken: {why}.");
+                return true;
+            }
+        }
 
         /// <summary>Ends the current text run, adding its label. Inline tags never span runs: open ones are closed.</summary>
         public void FlushRun()
@@ -145,7 +158,12 @@ namespace AssetsDocumentation
                     return;
             }
 
-            if (s_InlineTags.Contains(token.Name))
+            if (token.Name == "br" && !inText && RichText.IsBlank(m_Run.ToString()))
+            {
+                // A <br> with nothing before it in an HTML block is an empty line, the usual way to add space.
+                Add(new VisualElement().WithClass("md-blank-line"));
+            }
+            else if (s_InlineTags.Contains(token.Name))
             {
                 AddInline(token);
             }
@@ -230,7 +248,7 @@ namespace AssetsDocumentation
                 "sup" => ("<sup>", "</sup>"),
                 "small" => ("<size=80%>", "</size>"),
                 "code" => (RichText.CodeOpen, RichText.CODE_CLOSE),
-                "a" => (RichText.LinkOpen(token.Attribute("href")), RichText.LINK_CLOSE),
+                "a" => (LinkOpen(token.Attribute("href")), RichText.LINK_CLOSE),
                 _ => (string.Empty, string.Empty),
             };
 
