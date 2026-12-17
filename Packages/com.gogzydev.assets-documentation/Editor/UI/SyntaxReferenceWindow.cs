@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEditor;
+using UnityEditor.UIElements;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -72,41 +74,110 @@ namespace AssetsDocumentation
             }),
         };
 
+        private readonly List<(VisualElement Header, List<(VisualElement Card, string Text)> Cards)> m_Sections =
+            new List<(VisualElement, List<(VisualElement, string)>)>();
+
+        private ScrollView m_Scroll;
+        private Label m_NoMatches;
+
         public static void Open()
         {
             var window = GetWindow<SyntaxReferenceWindow>();
             window.titleContent = new GUIContent("Markdown Reference", EditorGUIUtility.IconContent("_Help").image);
-            window.minSize = new Vector2(420, 300);
+            window.minSize = new Vector2(360, 300);
         }
 
         private void CreateGUI()
         {
             PackageStyles.Add(rootVisualElement, "Common", "Windows");
-            var scroll = new ScrollView().WithClass("ad-grow");
-            rootVisualElement.Add(scroll);
+            rootVisualElement.AddToClassList("ad-reference");
+
+            var toolbar = new Toolbar().WithClass("ad-reference__toolbar");
+            var search = new ToolbarSearchField().WithClass("ad-reference__search");
+            search.RegisterValueChangedCallback(evt => Filter(evt.newValue));
+            toolbar.Add(search);
+            toolbar.Add(new ToolbarSpacer { flex = true });
+            rootVisualElement.Add(toolbar);
+
+            m_Scroll = new ScrollView().WithClass("ad-grow").WithClass("ad-reference__scroll");
+            rootVisualElement.Add(m_Scroll);
+            m_NoMatches = new Label("Nothing matches.").WithClass("ad-empty");
+            m_NoMatches.style.display = DisplayStyle.None;
+            m_Scroll.Add(m_NoMatches);
 
             foreach ((string section, Entry[] entries) in s_Sections)
             {
-                scroll.Add(new Label(section).WithClass("ad-reference__section"));
+                var header = new Label(section).WithClass("ad-reference__section");
+                m_Scroll.Add(header);
+                toolbar.Add(new ToolbarButton(() => m_Scroll.ScrollTo(header)) { text = section, tooltip = $"Go to {section}" }.WithClass("ad-reference__jump"));
+
+                var cards = new List<(VisualElement, string)>();
                 foreach (Entry entry in entries)
                 {
-                    var row = new VisualElement().WithClass("ad-reference__row");
-                    var left = new VisualElement().WithClass("ad-reference__column");
-                    left.Add(new Label(entry.Title).WithClass("ad-reference__title"));
-                    left.Add(new Label(entry.Source) { enableRichText = false, selection = { isSelectable = true } }.WithClass("ad-reference__source"));
-                    row.Add(left);
-                    VisualElement result = MarkdownRenderer.Render(entry.Description ?? entry.Source, new List<string>());
-                    result.AddToClassList("ad-reference__column");
-                    row.Add(result);
-                    scroll.Add(row);
+                    VisualElement card = MakeCard(entry);
+                    m_Scroll.Add(card);
+                    cards.Add((card, section + "\n" + entry.Title + "\n" + entry.Source));
                 }
+
+                m_Sections.Add((header, cards));
             }
 
             string url = UnityEditor.PackageManager.PackageInfo.FindForAssembly(typeof(SyntaxReferenceWindow).Assembly)?.documentationUrl;
             if (!string.IsNullOrEmpty(url))
             {
-                scroll.Add(new Button(() => Application.OpenURL(url)) { text = "Open the Manual" }.WithClass("ad-reference__manual"));
+                m_Scroll.Add(new Button(() => Application.OpenURL(url)) { text = "Open the Manual" }.WithClass("ad-reference__manual"));
             }
+
+            // Side by side when there's room for both, one above the other when there isn't.
+            rootVisualElement.RegisterCallback<GeometryChangedEvent>(evt => rootVisualElement.EnableInClassList("ad-reference--narrow", evt.newRect.width < 520));
+        }
+
+        private static VisualElement MakeCard(Entry entry)
+        {
+            var card = new VisualElement().WithClass("ad-reference__card");
+
+            var title = new VisualElement().WithClass("ad-reference__card-header");
+            title.Add(new Label(entry.Title).WithClass("ad-reference__title"));
+            var copy = new Button { text = "Copy", tooltip = "Copy the Markdown" }.WithClass("ad-reference__copy");
+            copy.clicked += () =>
+            {
+                EditorGUIUtility.systemCopyBuffer = entry.Source;
+                copy.text = "Copied";
+                copy.schedule.Execute(() => copy.text = "Copy").ExecuteLater(1200);
+            };
+            title.Add(copy);
+            card.Add(title);
+
+            var body = new VisualElement().WithClass("ad-reference__body");
+            var source = new Label(entry.Source) { enableRichText = false, selection = { isSelectable = true } }.WithClass("ad-reference__source");
+            body.Add(source);
+            VisualElement result = MarkdownRenderer.Render(entry.Description ?? entry.Source, new List<string>());
+            result.AddToClassList("ad-reference__result");
+            body.Add(result);
+            card.Add(body);
+            return card;
+        }
+
+        // Every word must appear in an entry's section, title or Markdown; a section without matches hides its heading too.
+        private void Filter(string text)
+        {
+            string[] words = (text ?? string.Empty).Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
+            bool any = false;
+            foreach ((VisualElement header, List<(VisualElement Card, string Text)> cards) in m_Sections)
+            {
+                bool sectionShown = false;
+                foreach ((VisualElement card, string searched) in cards)
+                {
+                    bool shown = words.All(word => searched.IndexOf(word, System.StringComparison.OrdinalIgnoreCase) >= 0);
+                    card.style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
+                    sectionShown |= shown;
+                }
+
+                header.style.display = sectionShown ? DisplayStyle.Flex : DisplayStyle.None;
+                any |= sectionShown;
+            }
+
+            m_NoMatches.style.display = any ? DisplayStyle.None : DisplayStyle.Flex;
         }
     }
 }

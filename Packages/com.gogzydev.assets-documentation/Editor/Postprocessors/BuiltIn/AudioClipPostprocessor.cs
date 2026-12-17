@@ -30,6 +30,8 @@ namespace AssetsDocumentation
 
         public override string Description => "its length, format, and load and compression settings";
 
+        public override Texture Icon => TypeIcon(typeof(AudioClip));
+
         public override bool AppliesTo(Object target) => target is AudioClip && AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(target)) is AudioImporter;
 
         protected override void Write(PostprocessContext context, StringBuilder text)

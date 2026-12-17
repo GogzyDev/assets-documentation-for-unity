@@ -32,6 +32,8 @@ namespace AssetsDocumentation
 
         public override string Description => "its sprites' rects, pivots, borders and atlases";
 
+        public override Texture Icon => TypeIcon(typeof(Sprite));
+
         public override bool AppliesTo(Object target) =>
             target is Sprite && EditorUtility.IsPersistent(target)
             || target is Texture2D && AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(target)) is TextureImporter { textureType: TextureImporterType.Sprite };

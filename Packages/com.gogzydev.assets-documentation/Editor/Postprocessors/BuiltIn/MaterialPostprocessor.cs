@@ -31,6 +31,8 @@ namespace AssetsDocumentation
 
         public override string Description => "its shader, keywords and property values";
 
+        public override Texture Icon => TypeIcon(typeof(Material));
+
         public override bool AppliesTo(Object target) => target is Material && EditorUtility.IsPersistent(target);
 
         protected override void Write(PostprocessContext context, StringBuilder text)

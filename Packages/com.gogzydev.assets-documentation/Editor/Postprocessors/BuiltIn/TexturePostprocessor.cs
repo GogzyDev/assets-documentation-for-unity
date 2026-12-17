@@ -38,6 +38,8 @@ namespace AssetsDocumentation
 
         public override string Description => "its size, import settings and per-platform formats";
 
+        public override Texture Icon => TypeIcon(typeof(Texture2D));
+
         public override bool AppliesTo(Object target) => target is Texture && AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(target)) is TextureImporter;
 
         protected override void Write(PostprocessContext context, StringBuilder text)

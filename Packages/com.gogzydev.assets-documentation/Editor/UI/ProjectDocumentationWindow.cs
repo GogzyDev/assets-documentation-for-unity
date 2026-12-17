@@ -27,6 +27,10 @@ namespace AssetsDocumentation
         [SerializeField] private string m_SelectedGuid;
         [SerializeField] private string m_SelectedKey;
 
+        // The paths of collapsed rows, kept across rebuilds and domain reloads; everything else is expanded.
+        [SerializeField] private List<string> m_Collapsed = new List<string>();
+        private bool m_Restoring;
+
         [MenuItem("Window/Assets Documentation/Project Documentation")]
         public static void Open()
         {
@@ -60,6 +64,8 @@ namespace AssetsDocumentation
             var toolbar = new VisualElement().WithClass("ad-toolbar").WithClass("ad-window__toolbar");
             m_Search = new ToolbarSearchField().WithClass("ad-project__search");
             m_Search.RegisterValueChangedCallback(_ => Rebuild());
+            toolbar.Add(IconButton(ExpandAll, "PreviewExpand", "Expand All"));
+            toolbar.Add(IconButton(CollapseAll, "PreviewCollapse", "Collapse All"));
             toolbar.Add(m_Search);
             toolbar.Add(new Button(RemoveOrphans) { text = "Remove Orphans…", tooltip = "Find documentation whose object no longer exists, and remove it." });
             rootVisualElement.Add(toolbar);
@@ -68,6 +74,7 @@ namespace AssetsDocumentation
             var list = new VisualElement().WithClass("ad-project__list");
             m_Tree = new TreeView { fixedItemHeight = 20, selectionType = SelectionType.Single }.WithClass("ad-grow");
             m_Tree.makeItem = MakeRow;
+            m_Tree.itemExpandedChanged += OnExpandedChanged;
             m_Tree.bindItem = (element, index) => BindRow(element, m_Tree.GetItemDataForIndex<Node>(index));
             m_Tree.itemsChosen += items =>
             {
@@ -172,8 +179,7 @@ namespace AssetsDocumentation
             m_Tree.SetRootItems(roots);
             m_Tree.Rebuild();
 
-            // Only documented things are listed, so the tree is small enough to show whole.
-            m_Tree.ExpandAll();
+            RestoreExpansion();
             if (SelectedId is { } selected && FindItem(roots, selected) is { } item)
             {
                 m_Tree.SetSelectionByIdWithoutNotify(new[] { item });
@@ -185,6 +191,87 @@ namespace AssetsDocumentation
             m_Empty.text = string.IsNullOrEmpty(m_Search.value)
                 ? "Nothing is documented yet. Select an asset or GameObject and tick Documentation in the Inspector."
                 : "No documentation matches the search.";
+        }
+
+        private static Button IconButton(Action clicked, string icon, string tooltip)
+        {
+            var button = new Button(clicked) { tooltip = tooltip }.WithClass("ad-icon-button");
+            button.Add(new Image { image = EditorGUIUtility.IconContent(icon).image }.WithClass("ad-icon-button__icon"));
+            return button;
+        }
+
+        // Expanded but for the rows the user collapsed; a search shows every match.
+        private void RestoreExpansion()
+        {
+            m_Restoring = true;
+            m_Tree.ExpandAll();
+            if (string.IsNullOrEmpty(m_Search.value))
+            {
+                var collapsed = new HashSet<string>(m_Collapsed);
+                foreach (int id in m_Tree.viewController.GetAllItemIds())
+                {
+                    if (collapsed.Contains(m_Tree.GetItemDataForId<Node>(id).Path))
+                    {
+                        m_Tree.CollapseItem(id);
+                    }
+                }
+            }
+
+            m_Restoring = false;
+        }
+
+        private void OnExpandedChanged(TreeViewExpansionChangedArgs args)
+        {
+            if (m_Restoring || !string.IsNullOrEmpty(m_Search.value))
+            {
+                return;
+            }
+
+            IEnumerable<int> ids = args.isAppliedToAllChildren
+                ? m_Tree.viewController.GetAllItemIds(new[] { args.id })
+                : new[] { args.id };
+            foreach (int id in ids)
+            {
+                string path = m_Tree.GetItemDataForId<Node>(id).Path;
+                m_Collapsed.Remove(path);
+                if (!args.isExpanded)
+                {
+                    m_Collapsed.Add(path);
+                }
+            }
+        }
+
+        // While searching, the buttons change only what's shown; the folding kept for the full tree stays.
+        private void ExpandAll()
+        {
+            if (!string.IsNullOrEmpty(m_Search.value))
+            {
+                m_Tree.ExpandAll();
+                return;
+            }
+
+            m_Collapsed.Clear();
+            RestoreExpansion();
+        }
+
+        private void CollapseAll()
+        {
+            if (!string.IsNullOrEmpty(m_Search.value))
+            {
+                m_Tree.CollapseAll();
+                return;
+            }
+
+            m_Collapsed.Clear();
+            foreach (int id in m_Tree.viewController.GetAllItemIds())
+            {
+                if (m_Tree.viewController.HasChildren(id))
+                {
+                    m_Collapsed.Add(m_Tree.GetItemDataForId<Node>(id).Path);
+                }
+            }
+
+            RestoreExpansion();
         }
 
         private static int? FindItem(IEnumerable<TreeViewItemData<Node>> items, DocumentId id)

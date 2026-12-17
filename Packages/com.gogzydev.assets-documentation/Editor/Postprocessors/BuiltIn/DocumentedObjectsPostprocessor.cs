@@ -27,6 +27,8 @@ namespace AssetsDocumentation
 
         public override string Description => "an index of the documented objects in it";
 
+        public override Texture Icon => TypeIcon(typeof(TextAsset));
+
         public override bool AppliesTo(Object target) =>
             EditorUtility.IsPersistent(target) && AssetDatabase.IsMainAsset(target) && (target is SceneAsset || target is GameObject);
 

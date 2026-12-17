@@ -42,6 +42,8 @@ namespace AssetsDocumentation
 
         public override string Description => "a table of the fields of a ScriptableObject or of one of its scripts";
 
+        public override Texture Icon => TypeIcon(typeof(ScriptableObject));
+
         /// <summary>The scripts of the project's own types on <paramref name="gameObject"/>, which this can describe.</summary>
         internal static List<MonoBehaviour> ScriptsOn(GameObject gameObject) =>
             gameObject.GetComponents<MonoBehaviour>().Where(c => c != null && IsOwnType(c.GetType())).ToList();

@@ -33,6 +33,8 @@ namespace AssetsDocumentation
 
         public override string Description => "its components, linked to their scripts";
 
+        public override Texture Icon => NamedIcon("cs Script Icon");
+
         public override bool AppliesTo(Object target) => target is GameObject;
 
         protected override void Write(PostprocessContext context, StringBuilder text)

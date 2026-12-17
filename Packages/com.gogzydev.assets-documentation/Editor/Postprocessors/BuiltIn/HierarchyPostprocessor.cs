@@ -33,6 +33,8 @@ namespace AssetsDocumentation
 
         public override string Description => "the objects under it, linked when documented";
 
+        public override Texture Icon => TypeIcon(typeof(Transform));
+
         public override bool AppliesTo(Object target) => target is GameObject gameObject && gameObject.transform.childCount > 0;
 
         protected override void Write(PostprocessContext context, StringBuilder text)

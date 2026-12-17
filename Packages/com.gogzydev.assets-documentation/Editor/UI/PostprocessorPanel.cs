@@ -160,7 +160,7 @@ namespace AssetsDocumentation
                 return;
             }
 
-            List<PickerItem> items = compatible.Select(p => new PickerItem(p.DisplayName, p.Description, p)).ToList();
+            List<PickerItem> items = compatible.Select(p => new PickerItem(p.DisplayName, p.Description, p, IconOf(p))).ToList();
             var screen = new Rect(m_Owner.position.position + anchor.worldBound.position, anchor.worldBound.size);
             PickerPopup.Show(screen, "Add Postprocessor", items, picked =>
             {
@@ -171,6 +171,21 @@ namespace AssetsDocumentation
         }
 
         // The target is found again: a scene loaded to list compatible postprocessors closed while the user chose.
+        private static Texture IconOf(DocumentationPostprocessor postprocessor)
+        {
+            Texture icon = null;
+            try
+            {
+                icon = postprocessor.Icon;
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception);
+            }
+
+            return icon != null ? icon : EditorGUIUtility.IconContent("cs Script Icon").image;
+        }
+
         private void CallOnAdded(DocumentationPostprocessor postprocessor, string path)
         {
             GeneratedSections.WithObjects(path, mayLoadScene: true, find =>

@@ -28,6 +28,8 @@ namespace AssetsDocumentation
 
         public override string Description => "its tag, layer, static flags and active state";
 
+        public override Texture Icon => TypeIcon(typeof(GameObject));
+
         public override bool AppliesTo(Object target) => target is GameObject;
 
         protected override void Write(PostprocessContext context, StringBuilder text)

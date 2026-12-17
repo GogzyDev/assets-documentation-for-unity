@@ -30,6 +30,8 @@ namespace AssetsDocumentation
 
         public override string Description => "its length, looping, events and animated properties";
 
+        public override Texture Icon => TypeIcon(typeof(AnimationClip));
+
         public override bool AppliesTo(Object target) =>
             target is AnimationClip clip && EditorUtility.IsPersistent(clip) && !clip.name.StartsWith("__preview__", StringComparison.Ordinal);
 

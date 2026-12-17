@@ -40,6 +40,8 @@ namespace AssetsDocumentation
 
         public override string Description => "its prefab or base prefabs, overrides and nested prefabs";
 
+        public override Texture Icon => NamedIcon("Prefab Icon");
+
         public override bool AppliesTo(Object target) =>
             target is GameObject gameObject
             && (IsAssetRoot(gameObject) || PrefabUtility.IsAnyPrefabInstanceRoot(gameObject));

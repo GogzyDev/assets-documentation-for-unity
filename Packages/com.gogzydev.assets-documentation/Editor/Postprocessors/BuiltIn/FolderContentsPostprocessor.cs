@@ -34,6 +34,8 @@ namespace AssetsDocumentation
 
         public override string Description => "what's in the folder, linked when documented";
 
+        public override Texture Icon => NamedIcon("Folder Icon");
+
         public override bool AppliesTo(Object target) => AssetDatabase.IsValidFolder(AssetDatabase.GetAssetPath(target));
 
         protected override void Write(PostprocessContext context, StringBuilder text)

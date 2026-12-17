@@ -50,10 +50,10 @@ namespace AssetsDocumentation
             RememberSelection();
             var kinds = new List<PickerItem>
             {
-                new PickerItem("Asset", "an asset, folder, or object in a prefab", (Action)(() => PickAsset(anchor))),
-                new PickerItem("Type", "a class, struct, interface or enum", (Action)(() => PickType(anchor, pickMember: false))),
-                new PickerItem("Member", "a method, property, field or event of a type", (Action)(() => PickType(anchor, pickMember: true))),
-                new PickerItem("File", "any file in the project folder", (Action)PickFile),
+                new PickerItem("Asset", "an asset, folder, or object in a prefab", (Action)(() => PickAsset(anchor)), Icon("Prefab Icon")),
+                PickerItem.Menu("Type", "a class, struct, interface or enum", "Link to a Type", () => TypeItems(pickMember: false), Icon("cs Script Icon")),
+                PickerItem.Menu("Member", "a method, property, field or event of a type", "Type of the Member", () => TypeItems(pickMember: true), badge: PickerBadge.Method),
+                new PickerItem("File", "any file in the project folder", (Action)PickFile, Icon("Folder Icon")),
             };
             PickerPopup.Show(ScreenRect(anchor), "Insert Link", kinds, picked => ((Action)picked.Value)(), RestoreFocus);
         }
@@ -171,31 +171,37 @@ namespace AssetsDocumentation
             SearchService.ShowPicker(state);
         }
 
-        private void PickType(VisualElement anchor, bool pickMember)
-        {
-            List<PickerItem> types = ProjectTypes.All.Select(type => new PickerItem(DisplayName(type), type.Namespace, type)).ToList();
-            PickerPopup.Show(ScreenRect(anchor), pickMember ? "Type of the Member" : "Link to a Type", types, picked =>
-            {
-                var type = (Type)picked.Value;
-                if (!pickMember)
-                {
-                    Insert(DisplayName(type), Link.ForType(type));
-                    return;
-                }
+        // Picking a type links to it; for a member, each type opens its members.
+        private List<PickerItem> TypeItems(bool pickMember) => ProjectTypes.All.Select(type => pickMember
+                ? PickerItem.Menu(DisplayName(type), type.Namespace, $"Members of {DisplayName(type)}", () => MemberItems(type), badge: BadgeOf(type))
+                : new PickerItem(DisplayName(type), type.Namespace, (Action)(() => Insert(DisplayName(type), Link.ForType(type))), badge: BadgeOf(type)))
+            .ToList();
 
-                List<PickerItem> members = ProjectTypes.MembersOf(type)
-                    .GroupBy(member => member is ConstructorInfo ? "#ctor" : member.Name)
-                    .Select(group => group.First())
-                    .OrderBy(member => member.Name, StringComparer.Ordinal)
-                    .Select(member => new PickerItem(MemberName(member), member.MemberType.ToString(), member))
-                    .ToList();
-                PickerPopup.Show(ScreenRect(anchor), $"Link to a Member of {DisplayName(type)}", members, chosen =>
-                {
-                    var member = (MemberInfo)chosen.Value;
-                    Insert($"{DisplayName(type)}.{MemberName(member)}", Link.ForMember(member));
-                }, RestoreFocus);
-            }, RestoreFocus);
-        }
+        private List<PickerItem> MemberItems(Type type) => ProjectTypes.MembersOf(type)
+            .GroupBy(member => member is ConstructorInfo ? "#ctor" : member.Name)
+            .Select(group => group.First())
+            .OrderBy(member => member.Name, StringComparer.Ordinal)
+            .Select(member => new PickerItem(MemberName(member), member.MemberType.ToString(),
+                (Action)(() => Insert($"{DisplayName(type)}.{MemberName(member)}", Link.ForMember(member))), badge: BadgeOf(member)))
+            .ToList();
+
+        private static PickerBadge BadgeOf(Type type) =>
+            type.IsEnum ? PickerBadge.Enum
+            : type.IsInterface ? PickerBadge.Interface
+            : typeof(Delegate).IsAssignableFrom(type) ? PickerBadge.Delegate
+            : type.IsValueType ? PickerBadge.Struct
+            : PickerBadge.Class;
+
+        private static PickerBadge BadgeOf(MemberInfo member) => member.MemberType switch
+        {
+            MemberTypes.Method => PickerBadge.Method,
+            MemberTypes.Property => PickerBadge.Property,
+            MemberTypes.Field => PickerBadge.Field,
+            MemberTypes.Event => PickerBadge.Event,
+            _ => PickerBadge.Constructor,
+        };
+
+        private static Texture Icon(string name) => EditorGUIUtility.IconContent(name).image;
 
         private void PickFile()
         {

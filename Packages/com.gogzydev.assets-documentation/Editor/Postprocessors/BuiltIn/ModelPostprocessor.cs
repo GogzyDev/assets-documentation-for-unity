@@ -30,6 +30,8 @@ namespace AssetsDocumentation
 
         public override string Description => "its meshes, materials, rig and animation clips";
 
+        public override Texture Icon => NamedIcon("PrefabModel Icon");
+
         public override bool AppliesTo(Object target) =>
             target is GameObject && EditorUtility.IsPersistent(target) && AssetDatabase.IsMainAsset(target)
             && AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(target)) is ModelImporter;

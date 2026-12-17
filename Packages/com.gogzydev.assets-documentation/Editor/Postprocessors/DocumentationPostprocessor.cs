@@ -29,6 +29,9 @@ namespace AssetsDocumentation
         /// <summary>One line on what the postprocessor adds, shown when adding it.</summary>
         public virtual string Description => string.Empty;
 
+        /// <summary>The icon shown beside the name when adding the postprocessor; null shows a script icon.</summary>
+        public virtual UnityEngine.Texture Icon => null;
+
         /// <summary>Whether this postprocessor can describe <paramref name="target"/>; only those that can are offered.</summary>
         public abstract bool AppliesTo(Object target);
 

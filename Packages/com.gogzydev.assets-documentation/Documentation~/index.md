@@ -20,7 +20,8 @@ saved can't be documented yet; the row says so until you save the scene.
 
 **Window > Assets Documentation > Project Documentation** lists everything documented, in a tree that mirrors the
 Project window. Select an entry to read its page beside the tree; double-click it to edit it, or right-click to select its
-object or remove its documentation.
+object or remove its documentation. The buttons left of the search expand or collapse the whole tree, and the window
+remembers what you fold.
 **Remove Orphans** finds documentation whose object no longer exists and removes it after you confirm.
 
 ### Links
@@ -37,8 +38,9 @@ Link to things in the project with an ordinary Markdown link whose address names
 
 You rarely type these: drag assets, scene objects or scripts from the Project or Hierarchy window into the edit
 window's text, or press **Ctrl+K** (Cmd+K on macOS) or click **Insert Link** to pick an asset, a type, a member or a
-file. The pickers work from the keyboard: type to filter, use the arrow keys, press Enter to pick or Escape to go back
-to the text. The link goes in at the caret, and selected text becomes its text; a dragged script links to its type.
+file. The pickers work from the keyboard: type to filter, use the arrow keys, press Enter to pick or to open a submenu,
+Left or Backspace to go back a level, and Escape to return to the text. The link goes in at the caret, and selected
+text becomes its text; a dragged script links to its type.
 Change the shortcut in **Edit > Shortcuts**, under Assets Documentation.
 
 Links name their target, not a page, so they work in the editor before anything is exported, and keep working when
@@ -117,7 +119,8 @@ public sealed class SpawnTablePostprocessor : DocumentationPostprocessor
 }
 ```
 
-Override `OnAdded(PostprocessContext context)` to fit a new postprocessor's settings to the object it's added to,
+Override `DisplayName`, `Description` and `Icon` to change how it's listed in **Add…**; without an icon it shows a
+script icon. Override `OnAdded(PostprocessContext context)` to fit a new postprocessor's settings to the object it's added to,
 for example a heading named after `context.Target`; it runs once, when you pick it in **Add…**.
 
 `Generate` returns Markdown. Declare everything it reads besides its target, or its section won't go out of date
@@ -186,7 +189,8 @@ paragraph, and a blank line starts a new paragraph; several blank lines count as
 paragraph, end it with a backslash `\` or write `<br>`. For extra space between paragraphs, put `<br>` on a line of
 its own, with blank lines around it.
 
-The **?** button in the edit window opens a Markdown reference: everything you can write, beside how it shows.
+The **?** button in the edit window opens a Markdown reference: everything you can write, beside how it shows. Search
+it, jump to a section from its toolbar, and copy any example with **Copy**.
 
 ### HTML
 

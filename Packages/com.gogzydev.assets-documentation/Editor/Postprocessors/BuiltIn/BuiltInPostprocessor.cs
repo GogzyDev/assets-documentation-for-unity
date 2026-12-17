@@ -31,6 +31,12 @@ namespace AssetsDocumentation
             return text.ToString();
         }
 
+        /// <summary>The small icon Unity shows for assets of <paramref name="type"/>.</summary>
+        protected static Texture TypeIcon(Type type) => AssetPreview.GetMiniTypeThumbnail(type);
+
+        /// <summary>One of the editor's own icons, by name.</summary>
+        protected static Texture NamedIcon(string name) => EditorGUIUtility.IconContent(name).image;
+
         /// <summary>Appends the section's Markdown after its heading.</summary>
         protected abstract void Write(PostprocessContext context, StringBuilder text);
 
