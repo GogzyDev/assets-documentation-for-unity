@@ -87,6 +87,17 @@
     flex-shrink: 0;
 }
 
+.ad-project__list {
+    min-width: 160px;
+}
+
+.ad-project__page {
+    min-width: 200px;
+    flex-grow: 1;
+    border-left-width: 1px;
+    border-left-color: var(--unity-colors-default-border);
+}
+
 .ad-project__name--undocumented {
     color: var(--unity-colors-preview-text);
 }

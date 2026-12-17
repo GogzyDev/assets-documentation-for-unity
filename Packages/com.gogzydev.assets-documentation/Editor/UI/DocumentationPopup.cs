@@ -83,23 +83,7 @@ namespace AssetsDocumentation
             }) { text = "Edit" });
             rootVisualElement.Add(toolbar);
 
-            var scroll = new ScrollView().WithClass("ad-grow");
-            VisualElement generated = GeneratedSectionsView.Create(id);
-            if (entry != null && !string.IsNullOrWhiteSpace(entry.Markdown))
-            {
-                scroll.Add(MarkdownRenderer.Render(entry.Markdown));
-            }
-            else if (generated == null)
-            {
-                scroll.Add(new Label("No documentation written yet.").WithClass("ad-empty"));
-            }
-
-            if (generated != null)
-            {
-                scroll.Add(generated);
-            }
-
-            rootVisualElement.Add(scroll);
+            rootVisualElement.Add(DocumentationPage.Create(id));
         }
 
         private void OnDestroy() => Closed?.Invoke(this);

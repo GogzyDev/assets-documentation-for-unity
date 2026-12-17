@@ -19,7 +19,8 @@ Components aren't documented on their own: document their GameObject instead. Ob
 saved can't be documented yet; the row says so until you save the scene.
 
 **Window > Assets Documentation > Project Documentation** lists everything documented, in a tree that mirrors the
-Project window. Double-click an entry to edit it; right-click to select its object or remove its documentation.
+Project window. Select an entry to read its page beside the tree; double-click it to edit it, or right-click to select its
+object or remove its documentation.
 **Remove Orphans** finds documentation whose object no longer exists and removes it after you confirm.
 
 ### Links

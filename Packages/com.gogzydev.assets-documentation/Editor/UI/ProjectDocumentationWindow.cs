@@ -10,7 +10,8 @@ namespace AssetsDocumentation
 {
     /// <summary>
     /// Lists everything documented in the project in a tree that mirrors the Project window, with search and actions to
-    /// edit, select and remove documentation, and to clean up documentation whose object no longer exists.
+    /// edit, select and remove documentation, and to clean up documentation whose object no longer exists. Selecting a
+    /// row shows its page beside the tree, so documentation can be browsed without opening anything.
     /// </summary>
     internal sealed class ProjectDocumentationWindow : EditorWindow
     {
@@ -19,19 +20,26 @@ namespace AssetsDocumentation
         private TreeView m_Tree;
         private ToolbarSearchField m_Search;
         private Label m_Empty;
+        private VisualElement m_Page;
         private bool m_RebuildQueued;
+
+        // The selected row's document, kept across rebuilds and domain reloads.
+        [SerializeField] private string m_SelectedGuid;
+        [SerializeField] private string m_SelectedKey;
 
         [MenuItem("Window/Assets Documentation/Project Documentation")]
         public static void Open()
         {
             var window = GetWindow<ProjectDocumentationWindow>();
             window.titleContent = new GUIContent("Project Documentation", EditorGUIUtility.IconContent("d_TextAsset Icon").image);
-            window.minSize = new Vector2(280, 200);
+            window.minSize = new Vector2(420, 200);
         }
 
         private void OnEnable()
         {
             DocumentationStore.Changed += QueueRebuild;
+            DocumentationStore.Changed += OnPageChanged;
+            GeneratedSections.Changed += OnPageChanged;
             EditorApplication.projectChanged += QueueRebuild;
             EditorApplication.hierarchyChanged += QueueRebuild;
         }
@@ -39,6 +47,8 @@ namespace AssetsDocumentation
         private void OnDisable()
         {
             DocumentationStore.Changed -= QueueRebuild;
+            DocumentationStore.Changed -= OnPageChanged;
+            GeneratedSections.Changed -= OnPageChanged;
             EditorApplication.projectChanged -= QueueRebuild;
             EditorApplication.hierarchyChanged -= QueueRebuild;
         }
@@ -54,6 +64,8 @@ namespace AssetsDocumentation
             toolbar.Add(new Button(RemoveOrphans) { text = "Remove Orphans…", tooltip = "Find documentation whose object no longer exists, and remove it." });
             rootVisualElement.Add(toolbar);
 
+            var split = new TwoPaneSplitView(0, 260, TwoPaneSplitViewOrientation.Horizontal) { viewDataKey = "ad-project-split" }.WithClass("ad-grow");
+            var list = new VisualElement().WithClass("ad-project__list");
             m_Tree = new TreeView { fixedItemHeight = 20, selectionType = SelectionType.Single }.WithClass("ad-grow");
             m_Tree.makeItem = MakeRow;
             m_Tree.bindItem = (element, index) => BindRow(element, m_Tree.GetItemDataForIndex<Node>(index));
@@ -64,15 +76,71 @@ namespace AssetsDocumentation
                     DocumentationEditWindow.Open(id);
                 }
             };
-            rootVisualElement.Add(m_Tree);
+            m_Tree.selectionChanged += items =>
+            {
+                DocumentId? id = (items.FirstOrDefault() as Node)?.Id;
+                m_SelectedGuid = id?.AssetGuid;
+                m_SelectedKey = id?.Key;
+                ShowPage();
+            };
+            list.Add(m_Tree);
 
             m_Empty = new Label("Nothing is documented yet. Select an asset or GameObject and tick Documentation in the Inspector.").WithClass("ad-empty");
             m_Empty.style.whiteSpace = WhiteSpace.Normal;
-            rootVisualElement.Add(m_Empty);
+            list.Add(m_Empty);
+            split.Add(list);
+
+            m_Page = new VisualElement().WithClass("ad-project__page");
+            split.Add(m_Page);
+            rootVisualElement.Add(split);
             Rebuild();
+            ShowPage();
+
+            // Reopened with a selection (after a domain reload): bring it into view once the tree is laid out.
+            if (m_Tree.selectedIndex >= 0)
+            {
+                m_Tree.schedule.Execute(() => m_Tree.ScrollToItem(m_Tree.selectedIndex));
+            }
         }
 
         private void QueueRebuild(string _) => QueueRebuild();
+
+        private DocumentId? SelectedId => DocumentId.TryParse(m_SelectedGuid, m_SelectedKey, out DocumentId id) ? id : null;
+
+        private void OnPageChanged(string assetGuid)
+        {
+            if (assetGuid == null || assetGuid == m_SelectedGuid)
+            {
+                ShowPage();
+            }
+        }
+
+        // The selected document's page, with its name and buttons to edit it and select its object.
+        private void ShowPage()
+        {
+            if (m_Page == null)
+            {
+                return;
+            }
+
+            m_Page.Clear();
+            if (SelectedId is not { } id || !DocumentationStore.Exists(id))
+            {
+                m_Page.Add(new Label("Select documentation in the list to read it here. Double-click to edit it.").WithClass("ad-empty"));
+                return;
+            }
+
+            DocumentationEntry entry = DocumentationStore.Read(id);
+            bool missing = DocumentTargets.AssetPathOf(DocumentId.ForAsset(id.AssetGuid)) == null;
+            var toolbar = new VisualElement().WithClass("ad-toolbar").WithClass("ad-window__toolbar");
+            toolbar.Add(new Label(entry?.Name ?? id.ToString()).WithClass("ad-popup__title").WithClass("ad-grow"));
+            var select = new Button(() => DocumentTargets.Reveal(id)) { text = "Select", tooltip = "Select it in the Project or Hierarchy window." };
+            select.SetEnabled(!missing);
+            toolbar.Add(select);
+            toolbar.Add(new Button(() => DocumentationEditWindow.Open(id)) { text = "Edit" });
+            m_Page.Add(toolbar);
+            m_Page.Add(DocumentationPage.Create(id));
+        }
 
         // Changes come in bursts (a folder move, an orphan cleanup): rebuild once, on the next editor update.
         private void QueueRebuild()
@@ -106,6 +174,10 @@ namespace AssetsDocumentation
 
             // Only documented things are listed, so the tree is small enough to show whole.
             m_Tree.ExpandAll();
+            if (SelectedId is { } selected && FindItem(roots, selected) is { } item)
+            {
+                m_Tree.SetSelectionByIdWithoutNotify(new[] { item });
+            }
 
             bool empty = roots.Count == 0;
             m_Tree.style.display = empty ? DisplayStyle.None : DisplayStyle.Flex;
@@ -113,6 +185,24 @@ namespace AssetsDocumentation
             m_Empty.text = string.IsNullOrEmpty(m_Search.value)
                 ? "Nothing is documented yet. Select an asset or GameObject and tick Documentation in the Inspector."
                 : "No documentation matches the search.";
+        }
+
+        private static int? FindItem(IEnumerable<TreeViewItemData<Node>> items, DocumentId id)
+        {
+            foreach (TreeViewItemData<Node> item in items)
+            {
+                if (item.data.Id is { } itemId && itemId.Equals(id))
+                {
+                    return item.id;
+                }
+
+                if (FindItem(item.children, id) is { } found)
+                {
+                    return found;
+                }
+            }
+
+            return null;
         }
 
         /// <summary>One row: a folder or asset on the way to documentation, or a documented object.</summary>
@@ -220,7 +310,7 @@ namespace AssetsDocumentation
                 : AssetDatabase.GetCachedIcon(node.Path);
             label.EnableInClassList("ad-project__name--undocumented", node.Id == null);
             label.EnableInClassList("ad-project__name--missing", node.Missing);
-            row.tooltip = node.Missing ? "This asset no longer exists. Remove orphans to clean up its documentation." : node.Id == null ? "Not documented itself." : "Double-click to edit.";
+            row.tooltip = node.Missing ? "This asset no longer exists. Remove orphans to clean up its documentation." : node.Id == null ? "Not documented itself." : "Select to read, double-click to edit.";
         }
 
         private static void Remove(DocumentId id, string name)
