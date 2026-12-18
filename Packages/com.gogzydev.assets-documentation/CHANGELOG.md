@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.0.0](https://github.com/GogzyDev/assets-documentation-for-unity/compare/v0.1.0...v1.0.0) (2026-12-18)
+
+### ⚠ BREAKING CHANGES
+
+* ExportCommandLine is now DocumentationCommandLine; ExportReport is now ExportResult.
+
+### Features
+
+* add a scripting API, events, a documentation check and more CLI commands ([022bc02](https://github.com/GogzyDev/assets-documentation-for-unity/commit/022bc026b21ca42872353e81a74bae4688e76b9c))
+* make the built-in postprocessors public ([9b50a4c](https://github.com/GogzyDev/assets-documentation-for-unity/commit/9b50a4ca1329db1684f7cc3eef0c66495f0a1347))
+
 ## [0.1.0](https://github.com/GogzyDev/assets-documentation-for-unity/releases/tag/0.1.0) (2026-12-18)
 
 Initial release: write Markdown documentation for assets, folders, scenes, prefabs and the objects inside them, read it
