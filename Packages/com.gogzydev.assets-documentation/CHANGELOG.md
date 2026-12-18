@@ -2,6 +2,12 @@
 
 ## [1.0.0](https://github.com/GogzyDev/assets-documentation-for-unity/compare/v0.1.0...v1.0.0) (2026-12-18)
 
+First stable release. The scripting API (`Documentation`, `DocumentId`, `DocumentationEvents`,
+`DocumentationExporter`, `DocumentationCommandLine` and their types), the Unity CLI commands and the stored formats
+(documentation files, links, export layout and settings) are stable from here: 1.x versions add to them without
+breaking them. New in this release: the scripting API and events, a documentation check for CI, more Unity CLI
+commands, and built-in postprocessors that code can add.
+
 ### ⚠ BREAKING CHANGES
 
 * ExportCommandLine is now DocumentationCommandLine; ExportReport is now ExportResult.
