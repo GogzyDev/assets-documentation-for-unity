@@ -139,3 +139,6 @@ crashlytics-build.properties
 
 # IDEs
 .idea/
+
+# Local exports of the documentation (Project Settings > Assets Documentation)
+/Docs/
