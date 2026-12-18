@@ -196,7 +196,7 @@ MonoBehaviour:
       m_MatchBy: 0
       m_Value: System.ComponentModel.EditorBrowsable(Never)
       m_AppliesTo: 0
-    m_HomePage: 
+    m_HomePage: Tooling/site/index.md
     m_Sections:
     - m_Kind: 1
       m_Name: Manual

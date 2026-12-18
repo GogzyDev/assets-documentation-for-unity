@@ -32,7 +32,8 @@ Assets/TestFixtures/Showcase/                 a small documented sample game, fo
 ```
 
 The Easy DocFX profiles in `ProjectSettings/EasyDocFXSettings.asset` build two sites: **Showcase** (the exported
-asset pages of the fixtures, with their API) and **Package** (this package's manual and API).
+asset pages of the fixtures, with their API) and **Package** (this package's manual and API; its home page is
+`Tooling/site/index.md`).
 
 The Getting Started sample keeps its documentation in `Samples/GettingStarted/Pages~`, not in `AssetsDocumentation/`.
 To change it, choose **Window > Assets Documentation > Samples > Set Up Getting Started**, edit the pages in the
