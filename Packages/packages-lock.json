@@ -6,6 +6,13 @@
       "source": "embedded",
       "dependencies": {}
     },
+    "com.gogzydev.easy-docfx": {
+      "version": "https://github.com/GogzyDev/easy-docfx-for-unity.git#upm",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {},
+      "hash": "d83e27739d976b889e66e76b2c4c687e7c5695fb"
+    },
     "com.unity.ext.nunit": {
       "version": "2.1.0",
       "depth": 1,

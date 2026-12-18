@@ -1,0 +1,226 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &1
+MonoBehaviour:
+  m_ObjectHideFlags: 53
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ef7b8a1338ea646ef8496a50c5af1cfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: EasyDocFX.Editor::EasyDocFX.EasyDocFXSettings
+  m_Profiles:
+  - m_Name: Default
+    m_OutputFolder: _site
+    m_SiteUrl: 
+    m_SiteTitle: 
+    m_Assemblies:
+    - m_Source: 1
+      m_Name: Assembly-CSharp
+      m_Definition: {fileID: 0}
+    m_ApiScope: 0
+    m_ExplicitInterfaceImplementations: 1
+    m_AddDefines: []
+    m_RemoveDefines: []
+    m_Rules:
+    - m_Enabled: 1
+      m_Action: 0
+      m_MatchBy: 0
+      m_Value: UnityEngine.SerializeField
+      m_AppliesTo: 2
+    - m_Enabled: 1
+      m_Action: 0
+      m_MatchBy: 0
+      m_Value: UnityEngine.SerializeReference
+      m_AppliesTo: 2
+    - m_Enabled: 1
+      m_Action: 1
+      m_MatchBy: 0
+      m_Value: System.CodeDom.Compiler.GeneratedCode
+      m_AppliesTo: 0
+    - m_Enabled: 1
+      m_Action: 1
+      m_MatchBy: 0
+      m_Value: System.Runtime.CompilerServices.CompilerGenerated
+      m_AppliesTo: 0
+    - m_Enabled: 1
+      m_Action: 1
+      m_MatchBy: 3
+      m_Value: '*.g.cs'
+      m_AppliesTo: 0
+    - m_Enabled: 1
+      m_Action: 1
+      m_MatchBy: 0
+      m_Value: System.ComponentModel.EditorBrowsable(Never)
+      m_AppliesTo: 0
+    m_HomePage: Docs/index.md
+    m_Sections:
+    - m_Kind: 0
+      m_Name: API
+      m_Folder: 
+    m_Presentation:
+      m_LogoFile: 
+      m_FaviconFile: 
+      m_FooterText: Generated on {date}
+      m_PageElements: -1
+      m_SourceLinks: 1
+      m_RepositoryUrl: 
+      m_RepositoryBranch: 
+      m_InheritanceLists: 1
+      m_InheritedMembers: 1
+      m_CrossReferences:
+      - m_Kind: 0
+        m_Value: 
+      m_CustomFolder: 
+      m_HiddenAttributes:
+      - Tooltip
+      - DocsHelpURL
+      m_TooltipHandling: 1
+    m_WarningsAsErrors: 0
+  - m_Name: Showcase
+    m_OutputFolder: _site-showcase
+    m_SiteUrl: 
+    m_SiteTitle: Lanternfall
+    m_Assemblies:
+    - m_Source: 0
+      m_Name: 
+      m_Definition: {fileID: 5897886265953266890, guid: 30cfff435283b4c77bc8d78d099e322c, type: 3}
+    - m_Source: 0
+      m_Name: 
+      m_Definition: {fileID: 5897886265953266890, guid: 0cb2f15590e0e0ee6bf9f24bad3cf140, type: 3}
+    m_ApiScope: 0
+    m_ExplicitInterfaceImplementations: 1
+    m_AddDefines: []
+    m_RemoveDefines: []
+    m_Rules:
+    - m_Enabled: 1
+      m_Action: 0
+      m_MatchBy: 0
+      m_Value: UnityEngine.SerializeField
+      m_AppliesTo: 2
+    - m_Enabled: 1
+      m_Action: 0
+      m_MatchBy: 0
+      m_Value: UnityEngine.SerializeReference
+      m_AppliesTo: 2
+    - m_Enabled: 1
+      m_Action: 1
+      m_MatchBy: 0
+      m_Value: System.CodeDom.Compiler.GeneratedCode
+      m_AppliesTo: 0
+    - m_Enabled: 1
+      m_Action: 1
+      m_MatchBy: 0
+      m_Value: System.Runtime.CompilerServices.CompilerGenerated
+      m_AppliesTo: 0
+    - m_Enabled: 1
+      m_Action: 1
+      m_MatchBy: 3
+      m_Value: '*.g.cs'
+      m_AppliesTo: 0
+    - m_Enabled: 1
+      m_Action: 1
+      m_MatchBy: 0
+      m_Value: System.ComponentModel.EditorBrowsable(Never)
+      m_AppliesTo: 0
+    m_HomePage: 
+    m_Sections:
+    - m_Kind: 1
+      m_Name: Assets
+      m_Folder: Docs/Assets
+    - m_Kind: 0
+      m_Name: API
+      m_Folder: 
+    m_Presentation:
+      m_LogoFile: 
+      m_FaviconFile: 
+      m_FooterText: Generated on {date}
+      m_PageElements: -1
+      m_SourceLinks: 1
+      m_RepositoryUrl: 
+      m_RepositoryBranch: 
+      m_InheritanceLists: 1
+      m_InheritedMembers: 1
+      m_CrossReferences:
+      - m_Kind: 0
+        m_Value: 
+      m_CustomFolder: 
+      m_HiddenAttributes:
+      - Tooltip
+      - DocsHelpURL
+      m_TooltipHandling: 1
+    m_WarningsAsErrors: 0
+  - m_Name: Package
+    m_OutputFolder: _site-package
+    m_SiteUrl: https://gogzydev.github.io/assets-documentation-for-unity/
+    m_SiteTitle: Assets Documentation
+    m_Assemblies:
+    - m_Source: 0
+      m_Name: 
+      m_Definition: {fileID: 5897886265953266890, guid: ad78831a05a187b67b06176d1b822430, type: 3}
+    m_ApiScope: 0
+    m_ExplicitInterfaceImplementations: 1
+    m_AddDefines: []
+    m_RemoveDefines: []
+    m_Rules:
+    - m_Enabled: 1
+      m_Action: 0
+      m_MatchBy: 0
+      m_Value: UnityEngine.SerializeField
+      m_AppliesTo: 2
+    - m_Enabled: 1
+      m_Action: 0
+      m_MatchBy: 0
+      m_Value: UnityEngine.SerializeReference
+      m_AppliesTo: 2
+    - m_Enabled: 1
+      m_Action: 1
+      m_MatchBy: 0
+      m_Value: System.CodeDom.Compiler.GeneratedCode
+      m_AppliesTo: 0
+    - m_Enabled: 1
+      m_Action: 1
+      m_MatchBy: 0
+      m_Value: System.Runtime.CompilerServices.CompilerGenerated
+      m_AppliesTo: 0
+    - m_Enabled: 1
+      m_Action: 1
+      m_MatchBy: 3
+      m_Value: '*.g.cs'
+      m_AppliesTo: 0
+    - m_Enabled: 1
+      m_Action: 1
+      m_MatchBy: 0
+      m_Value: System.ComponentModel.EditorBrowsable(Never)
+      m_AppliesTo: 0
+    m_HomePage: 
+    m_Sections:
+    - m_Kind: 1
+      m_Name: Manual
+      m_Folder: Packages/com.gogzydev.assets-documentation/Documentation~
+    - m_Kind: 0
+      m_Name: API
+      m_Folder: 
+    m_Presentation:
+      m_LogoFile: 
+      m_FaviconFile: 
+      m_FooterText: Generated on {date}
+      m_PageElements: -1
+      m_SourceLinks: 1
+      m_RepositoryUrl: 
+      m_RepositoryBranch: 
+      m_InheritanceLists: 1
+      m_InheritedMembers: 1
+      m_CrossReferences:
+      - m_Kind: 0
+        m_Value: 
+      m_CustomFolder: 
+      m_HiddenAttributes:
+      - Tooltip
+      - DocsHelpURL
+      m_TooltipHandling: 1
+    m_WarningsAsErrors: 1
+  m_ActiveProfile: Showcase

@@ -1,7 +1,9 @@
 {
   "dependencies": {
+    "com.gogzydev.easy-docfx": "https://github.com/GogzyDev/easy-docfx-for-unity.git#upm",
     "com.unity.ide.rider": "3.1.0",
     "com.unity.ide.visualstudio": "2.0.28",
+    "com.unity.pipeline": "1.1.0",
     "com.unity.test-framework": "1.8.0",
     "com.unity.modules.accessibility": "1.0.0",
     "com.unity.modules.adaptiveperformance": "1.0.0",
@@ -38,8 +40,7 @@
     "com.unity.modules.vehicles": "1.0.0",
     "com.unity.modules.video": "1.0.0",
     "com.unity.modules.wind": "1.0.0",
-    "com.unity.modules.xr": "1.0.0",
-    "com.unity.pipeline": "1.1.0"
+    "com.unity.modules.xr": "1.0.0"
   },
   "testables": [
     "com.gogzydev.assets-documentation"

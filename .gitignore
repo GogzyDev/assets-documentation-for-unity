@@ -142,3 +142,6 @@ crashlytics-build.properties
 
 # Local exports of the documentation (Project Settings > Assets Documentation)
 /Docs/
+
+# Sites built by Easy DocFX
+/_site*/
