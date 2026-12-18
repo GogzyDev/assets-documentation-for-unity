@@ -11,13 +11,19 @@ namespace AssetsDocumentation
     /// What the package's own postprocessors share: an editable heading, and writing Markdown that survives table
     /// cells and odd names, so each postprocessor only decides what to show.
     /// </summary>
+    /// <remarks>
+    /// The built-in postprocessors are public so code can add them, for example from a
+    /// <see cref="DocumentationEvents.Documented"/> handler with <see cref="Documentation.AddPostprocessor(DocumentId, DocumentationPostprocessor)"/>.
+    /// A new one has the default settings, which the Generated Sections panel changes. Only this package derives from
+    /// this class; write your own postprocessors on <see cref="DocumentationPostprocessor"/>.
+    /// </remarks>
     [Serializable]
-    internal abstract class BuiltInPostprocessor : DocumentationPostprocessor
+    public abstract class BuiltInPostprocessor : DocumentationPostprocessor
     {
         [Tooltip("The section's heading. Leave it empty for none.")]
         [SerializeField] private string m_Heading;
 
-        protected BuiltInPostprocessor(string heading) => m_Heading = heading;
+        private protected BuiltInPostprocessor(string heading) => m_Heading = heading;
 
         public sealed override string Generate(PostprocessContext context)
         {
@@ -32,16 +38,16 @@ namespace AssetsDocumentation
         }
 
         /// <summary>The small icon Unity shows for assets of <paramref name="type"/>.</summary>
-        protected static Texture TypeIcon(Type type) => AssetPreview.GetMiniTypeThumbnail(type);
+        private protected static Texture TypeIcon(Type type) => AssetPreview.GetMiniTypeThumbnail(type);
 
         /// <summary>One of the editor's own icons, by name.</summary>
-        protected static Texture NamedIcon(string name) => EditorGUIUtility.IconContent(name).image;
+        private protected static Texture NamedIcon(string name) => EditorGUIUtility.IconContent(name).image;
 
         /// <summary>Appends the section's Markdown after its heading.</summary>
-        protected abstract void Write(PostprocessContext context, StringBuilder text);
+        private protected abstract void Write(PostprocessContext context, StringBuilder text);
 
         /// <summary>Text that Markdown shows as written, on one line: safe in a paragraph, a list item or a table cell.</summary>
-        protected static string Escape(string text)
+        private protected static string Escape(string text)
         {
             if (string.IsNullOrEmpty(text))
             {
@@ -74,7 +80,7 @@ namespace AssetsDocumentation
         }
 
         /// <summary>A table: a header row, then each row; cells are Markdown already escaped for a table.</summary>
-        protected static void AppendTable(StringBuilder text, IReadOnlyList<string> header, IEnumerable<IReadOnlyList<string>> rows)
+        private protected static void AppendTable(StringBuilder text, IReadOnlyList<string> header, IEnumerable<IReadOnlyList<string>> rows)
         {
             text.Append("| ").Append(string.Join(" | ", header)).Append(" |\n|");
             for (int i = 0; i < header.Count; i++)
@@ -92,16 +98,16 @@ namespace AssetsDocumentation
         }
 
         /// <summary>A bold label and its value, as one line of a short list of facts.</summary>
-        protected static void AppendFact(StringBuilder text, string label, string value) =>
+        private protected static void AppendFact(StringBuilder text, string label, string value) =>
             text.Append("- **").Append(label).Append(":** ").Append(value).Append('\n');
 
         /// <summary>A number as written in code, whatever the system's language: a dot for decimals, no grouping.</summary>
-        protected static string Number(float value) => value.ToString("0.###", CultureInfo.InvariantCulture);
+        private protected static string Number(float value) => value.ToString("0.###", CultureInfo.InvariantCulture);
 
-        protected static string YesNo(bool value) => value ? "yes" : "no";
+        private protected static string YesNo(bool value) => value ? "yes" : "no";
 
         /// <summary>A colour as a swatch and its hex code.</summary>
-        protected static string Swatch(Color color)
+        private protected static string Swatch(Color color)
         {
             // An HDR colour is shown as its normalised colour and its intensity, as the colour picker does.
             float intensity = Mathf.Max(color.r, Mathf.Max(color.g, color.b));
@@ -120,7 +126,7 @@ namespace AssetsDocumentation
         /// a root is reached skips the prefabs it's nested in: an instance in a scene, or nested in another prefab,
         /// resolves to its own prefab, not the outer one.
         /// </summary>
-        protected static GameObject PrefabOf(GameObject instanceRoot)
+        private protected static GameObject PrefabOf(GameObject instanceRoot)
         {
             for (GameObject source = PrefabUtility.GetCorrespondingObjectFromSource(instanceRoot); source != null; source = PrefabUtility.GetCorrespondingObjectFromSource(source))
             {

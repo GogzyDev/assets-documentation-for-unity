@@ -14,7 +14,7 @@ namespace AssetsDocumentation
     /// its memory use and when it can play.
     /// </summary>
     [Serializable]
-    internal sealed class AudioClipPostprocessor : BuiltInPostprocessor
+    public sealed class AudioClipPostprocessor : BuiltInPostprocessor
     {
         private static readonly string[] s_Platforms = { "Standalone", "Android", "iOS", "tvOS", "VisionOS", "WebGL", "PS4", "PS5", "XboxOne", "GameCoreXboxSeries", "Switch" };
 
@@ -34,7 +34,7 @@ namespace AssetsDocumentation
 
         public override bool AppliesTo(Object target) => target is AudioClip && AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(target)) is AudioImporter;
 
-        protected override void Write(PostprocessContext context, StringBuilder text)
+        private protected override void Write(PostprocessContext context, StringBuilder text)
         {
             var clip = (AudioClip)context.Target;
             var importer = (AudioImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(clip));

@@ -18,6 +18,33 @@ namespace AssetsDocumentation.Tests
     {
         private const string k_Copy = "Assets/TestFixtures/BuiltInCopy";
 
+        // What postprocessors.asset stores for each built-in: its class name and its fields' names. Renaming either
+        // loses users' settings without an error (a class rename needs [MovedFrom], a field rename
+        // [FormerlySerializedAs]), so this list only grows.
+        [TestCase("AnimationClipPostprocessor", "m_Heading m_Events m_Properties")]
+        [TestCase("AudioClipPostprocessor", "m_Heading m_Platforms")]
+        [TestCase("ComponentsPostprocessor", "m_Heading m_Transform m_Children m_HiddenNamespaces")]
+        [TestCase("DocumentedObjectsPostprocessor", "m_Heading m_FirstLine")]
+        [TestCase("FolderContentsPostprocessor", "m_Heading m_Nested m_GroupByKind m_Kinds")]
+        [TestCase("GameObjectSettingsPostprocessor", "m_Heading m_Tag m_Layer m_Static m_Active")]
+        [TestCase("HierarchyPostprocessor", "m_Heading m_MaxDepth m_Components m_SkipInactive")]
+        [TestCase("MaterialPostprocessor", "m_Heading m_OnlyChanged m_Keywords")]
+        [TestCase("ModelPostprocessor", "m_Heading m_Meshes m_Materials m_Rig m_Animations")]
+        [TestCase("PrefabPostprocessor", "m_Heading m_Overrides m_Nested")]
+        [TestCase("SerializedFieldsPostprocessor", "m_Heading m_Component m_Type m_FileId m_Values m_Fields")]
+        [TestCase("SpritePostprocessor", "m_Heading m_ListSprites m_Atlas")]
+        [TestCase("TexturePostprocessor", "m_Heading m_Thumbnail m_Platforms")]
+        public void BuiltIn_KeepsTheNamesItIsSavedUnder(string className, string fields)
+        {
+            Type type = PostprocessorStore.Types.SingleOrDefault(t => t.FullName == "AssetsDocumentation." + className && t.Assembly.GetName().Name == "AssetsDocumentation.Editor");
+            Assert.That(type, Is.Not.Null, $"{className} was renamed or moved: saved postprocessors of it no longer load.");
+            string json = JsonUtility.ToJson(Activator.CreateInstance(type));
+            foreach (string field in fields.Split(' '))
+            {
+                Assert.That(json, Does.Contain($"\"{field}\":"), $"{className}.{field} was renamed: its saved setting no longer loads.");
+            }
+        }
+
         private string m_PreviousRoot;
 
         [OneTimeSetUp]

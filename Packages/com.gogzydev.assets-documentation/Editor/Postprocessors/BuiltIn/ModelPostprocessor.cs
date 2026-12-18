@@ -14,7 +14,7 @@ namespace AssetsDocumentation
     /// It's what an artist and a programmer need to agree on, and none of it shows without opening the model.
     /// </summary>
     [Serializable]
-    internal sealed class ModelPostprocessor : BuiltInPostprocessor
+    public sealed class ModelPostprocessor : BuiltInPostprocessor
     {
         [SerializeField] private bool m_Meshes = true;
         [SerializeField] private bool m_Materials = true;
@@ -36,7 +36,7 @@ namespace AssetsDocumentation
             target is GameObject && EditorUtility.IsPersistent(target) && AssetDatabase.IsMainAsset(target)
             && AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(target)) is ModelImporter;
 
-        protected override void Write(PostprocessContext context, StringBuilder text)
+        private protected override void Write(PostprocessContext context, StringBuilder text)
         {
             string path = AssetDatabase.GetAssetPath(context.Target);
             var importer = (ModelImporter)AssetImporter.GetAtPath(path);

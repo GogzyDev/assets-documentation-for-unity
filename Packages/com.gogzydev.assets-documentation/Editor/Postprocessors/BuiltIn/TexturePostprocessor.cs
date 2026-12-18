@@ -17,7 +17,7 @@ namespace AssetsDocumentation
     /// build target, which would make the section change with whichever platform someone last switched to.
     /// </remarks>
     [Serializable]
-    internal sealed class TexturePostprocessor : BuiltInPostprocessor
+    public sealed class TexturePostprocessor : BuiltInPostprocessor
     {
         // Build target names the importer's platform settings know; only those with overrides are shown.
         private static readonly string[] s_Platforms = { "Standalone", "Android", "iPhone", "tvOS", "VisionOS", "WebGL", "PS4", "PS5", "XboxOne", "GameCoreXboxSeries", "GameCoreXboxOne", "Switch" };
@@ -42,7 +42,7 @@ namespace AssetsDocumentation
 
         public override bool AppliesTo(Object target) => target is Texture && AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(target)) is TextureImporter;
 
-        protected override void Write(PostprocessContext context, StringBuilder text)
+        private protected override void Write(PostprocessContext context, StringBuilder text)
         {
             var texture = (Texture)context.Target;
             string path = AssetDatabase.GetAssetPath(texture);
