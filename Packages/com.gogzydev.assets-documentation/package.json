@@ -1,6 +1,6 @@
 {
   "name": "com.gogzydev.assets-documentation",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "displayName": "Assets Documentation",
   "description": "Write Markdown documentation for assets, folders, scenes and prefabs, and the objects inside them, and read it in the editor where the asset is. Optionally export it as pages for a documentation site.",
   "unity": "6000.6",
