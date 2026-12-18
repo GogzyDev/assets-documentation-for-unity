@@ -139,6 +139,7 @@ namespace AssetsDocumentation
                 return false;
             }
 
+            var generatedIds = new List<DocumentId>();
             bool generated = WithObjects(path, mayLoadScene, find =>
             {
                 foreach (DocumentId id in ids)
@@ -157,6 +158,10 @@ namespace AssetsDocumentation
 
                         cache.Sections.Remove(cached);
                         cache.Sections.Add(Generate(id, i, postprocessor, target, assetGuid));
+                        if (!generatedIds.Contains(id))
+                        {
+                            generatedIds.Add(id);
+                        }
                     }
                 }
             });
@@ -165,6 +170,10 @@ namespace AssetsDocumentation
             {
                 Write(assetGuid, cache);
                 Invalidate(assetGuid);
+                foreach (DocumentId id in generatedIds)
+                {
+                    DocumentationEvents.RaiseSectionsGenerated(id);
+                }
             }
 
             return generated;

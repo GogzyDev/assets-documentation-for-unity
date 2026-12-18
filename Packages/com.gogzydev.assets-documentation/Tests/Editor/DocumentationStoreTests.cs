@@ -3,12 +3,14 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UIElements;
 using Object = UnityEngine.Object;
 
 namespace AssetsDocumentation.Tests
@@ -233,6 +235,195 @@ namespace AssetsDocumentation.Tests
             Assert.That(DocumentationStore.RemoveOrphans(), Is.EqualTo(3));
             Assert.That(DocumentationStore.Exists(door), Is.True);
             Assert.That(DocumentationStore.GetDocumentedAssets(), Is.EquivalentTo(new[] { door.AssetGuid }));
+        }
+
+        // The public API end to end, as a tool would use it, for a loaded prefab and an object in a closed scene.
+        [Test]
+        public void PublicApi_DocumentsWritesReadsAndRemoves_LoadedObjectsAndObjectsInClosedScenes()
+        {
+            var crate = Load<GameObject>("Crate.prefab");
+            GameObject lid = crate.transform.Find("Lid").gameObject;
+            Assert.That(Documentation.IsDocumented(crate), Is.False);
+
+            DocumentId id = Documentation.Document(crate);
+            Assert.That(Documentation.GetMarkdown(id), Is.Empty);
+            Assert.That(DocumentId.TryParse(id.ToString(), out DocumentId parsed) && parsed == id, Is.True, "An id doesn't read back from its link form.");
+
+            Documentation.SetMarkdown(crate, $"Holds {Documentation.Link(lid)}.");
+            Assert.That(Documentation.GetMarkdown(crate), Does.StartWith("Holds [Lid](asset:" + id.AssetGuid + "/"));
+            Documentation.AddPostprocessor(crate, new ComponentsPostprocessor());
+            Assert.Throws<ArgumentException>(() => Documentation.AddPostprocessor(crate, new TexturePostprocessor()), "A postprocessor that doesn't apply was added.");
+            Assert.That(Documentation.HasOutOfDateSections(id) && Documentation.RefreshGeneratedSections(id), Is.True);
+            Assert.That(Documentation.GetMarkdown(id, includeGenerated: true), Does.Contain("Holds [Lid]").And.Contain("## Components"));
+
+            // An object in a closed scene: found and named through its scene, loaded in the background.
+            DocumentId hinge = DocumentId.TryGet(Find(OpenScene("Level.unity"), "Door/Hinge"), out DocumentId hingeId, out _) ? hingeId : default;
+            CloseScenes();
+            Documentation.SetMarkdown(hinge, "Squeaks.");
+            Documentation.AddPostprocessor(hinge, new GameObjectSettingsPostprocessor());
+            Assert.That(Documentation.Find(hinge), Is.Null);
+            Assert.That(Documentation.GetName(hinge), Is.EqualTo("Hinge"));
+            Assert.That(Documentation.GetPostprocessors(hinge).Single(), Is.InstanceOf<GameObjectSettingsPostprocessor>());
+            Assert.That(Documentation.GetDocumented(k_Copy), Is.EquivalentTo(new[] { id, hinge }));
+            Assert.That(Documentation.GetDocumented($"{k_Copy}/Crate.prefab"), Is.EqualTo(new[] { id }));
+
+            Documentation.SetPostprocessors(id, Array.Empty<DocumentationPostprocessor>());
+            Assert.That(Documentation.GetPostprocessors(id), Is.Empty);
+            Assert.That(Documentation.Remove(crate) && !Documentation.IsDocumented(id) && !Documentation.Remove(id), Is.True);
+            Assert.Throws<ArgumentException>(() => Documentation.Document(default(DocumentId)));
+            Assert.That(Documentation.Link(typeof(Transform).GetProperty("position")), Does.Contain("ScriptReference/Transform-position.html"));
+        }
+
+        // The CI gate: what fails Check, what fails it only with -warningsAsErrors, and that fixing everything passes it.
+        [Test]
+        public void Check_FailsOnBrokenLinks_AndOnOrphansAndStaleSectionsOnlyWithWarningsAsErrors()
+        {
+            LogAssert.ignoreFailingMessages = true;
+            var crate = Load<GameObject>("Crate.prefab");
+            Documentation.SetMarkdown(crate, "Uses [nothing](type:Game.Missing) and [notes](file:Assets/Missing.txt).");
+            Documentation.AddPostprocessor(crate, new ComponentsPostprocessor());
+            var orphan = DocumentId.ForAsset("00000000000000000000000000000abc");
+            DocumentationStore.Write(new DocumentationEntry(orphan, "Gone", string.Empty));
+
+            List<ExportProblem> problems = DocumentationCheck.Run();
+            Assert.That(problems.Count(p => p.Level == ExportProblemLevel.Error), Is.EqualTo(2), string.Join("\n", problems));
+            Assert.That(problems.Count(p => p.Level == ExportProblemLevel.Warning), Is.EqualTo(2), string.Join("\n", problems));
+            Assert.That(DocumentationCommandLine.RunCheck(Array.Empty<string>()), Is.EqualTo(DocumentationCommandLine.EXIT_FAILED));
+
+            Documentation.SetMarkdown(crate, "Fine.");
+            Assert.That(DocumentationCommandLine.RunCheck(Array.Empty<string>()), Is.EqualTo(DocumentationCommandLine.EXIT_SUCCEEDED), "Warnings fail the check.");
+            Assert.That(DocumentationCommandLine.RunCheck(new[] { "-warningsAsErrors" }), Is.EqualTo(DocumentationCommandLine.EXIT_FAILED));
+
+            Documentation.RefreshGeneratedSections();
+            Documentation.Remove(orphan);
+            Assert.That(DocumentationCheck.Run(), Is.Empty);
+        }
+
+        // The events contract: what's raised for each change and in what order, handlers that call the API (the
+        // default-postprocessors use case), a failing handler, the move pair, and an export a handler stops. Also that an
+        // open edit window with unsaved text keeps a postprocessor a handler added when it saves.
+        [UnityTest]
+        public IEnumerator Events_AreRaisedForEveryChange_AndHandlersMayCallTheApi()
+        {
+            var log = new List<string>();
+            bool thrown = false;
+            Action<DocumentedEventArgs> failing = _ =>
+            {
+                if (!thrown)
+                {
+                    thrown = true;
+                    throw new InvalidOperationException("A broken handler.");
+                }
+            };
+            Action<DocumentedEventArgs> documented = e =>
+            {
+                log.Add($"Documented {Documentation.GetName(e.Id)} moved:{e.Moved} target:{e.Target != null}");
+                if (!e.Moved && e.Target is GameObject)
+                {
+                    Documentation.AddPostprocessor(e.Id, new ComponentsPostprocessor());
+                }
+            };
+            Action<UndocumentedEventArgs> undocumented = e => log.Add($"Undocumented moved:{e.Moved}");
+            Action<SavedEventArgs> saved = e => log.Add($"Saved {e.Markdown}");
+            Action<PostprocessorsChangedEventArgs> postprocessors = e => log.Add($"Postprocessors {Documentation.GetPostprocessors(e.Id).Count}");
+            Action<SectionsGeneratedEventArgs> generated = e => log.Add("Generated");
+            Action<ExportStartingEventArgs> starting = e => e.Fail("Not today.");
+            Action<ExportResult> finished = r => log.Add($"Finished {r.Succeeded}");
+            DocumentationEvents.Documented += failing;
+            DocumentationEvents.Documented += documented;
+            DocumentationEvents.Undocumented += undocumented;
+            DocumentationEvents.Saved += saved;
+            DocumentationEvents.PostprocessorsChanged += postprocessors;
+            DocumentationEvents.SectionsGenerated += generated;
+            DocumentationEvents.ExportStarting += starting;
+            DocumentationEvents.ExportFinished += finished;
+            DocumentationEditWindow window = null;
+            try
+            {
+                LogAssert.Expect(LogType.Exception, new Regex("A broken handler"));
+                var crate = Load<GameObject>("Crate.prefab");
+                DocumentId id = Documentation.Document(crate);
+                Documentation.SetMarkdown(id, "Text.");
+                Documentation.SetMarkdown(id, "Text.");
+                Documentation.RefreshGeneratedSections(id);
+                DocumentId moved = DocumentId.ForAsset(AssetDatabase.AssetPathToGUID($"{k_Copy}/Notes.txt"));
+                Assert.That(DocumentationStore.Move(id, moved), Is.True);
+                Assert.That(Documentation.GetPostprocessors(moved), Has.Count.EqualTo(1), "Postprocessors don't move with the documentation.");
+                Documentation.Remove(moved);
+                Assert.That(DocumentationExporter.Export().Succeeded, Is.False);
+                Assert.That(DocumentationExporter.LastResult.Message, Does.Contain("Not today."));
+                Assert.That(log, Is.EqualTo(new[]
+                {
+                    "Documented Crate moved:False target:True",
+                    "Postprocessors 1",
+                    "Saved Text.",
+                    "Generated",
+                    "Documented Crate moved:True target:True",
+                    "Undocumented moved:True",
+                    "Undocumented moved:False",
+                    "Finished False",
+                }));
+
+                // A postprocessor added by code while the edit window has unsaved postprocessor changes survives Save.
+                DocumentId again = Documentation.Document(crate);
+                window = DocumentationEditWindow.Open(again);
+                Button remove = window.rootVisualElement.Query<Button>().Where(b => b.tooltip == "Remove").First();
+                remove.Focus();
+                remove.SendEvent(NavigationSubmitEvent.GetPooled());
+                for (int frame = 0; frame < 10 && !window.hasUnsavedChanges; frame++)
+                {
+                    window.Repaint();
+                    yield return null;
+                }
+
+                Assert.That(window.hasUnsavedChanges, Is.True);
+                Documentation.AddPostprocessor(again, new ComponentsPostprocessor());
+                window.SaveChanges();
+                Assert.That(Documentation.GetPostprocessors(again), Has.Count.EqualTo(1), "Saving the window drops a postprocessor added meanwhile.");
+            }
+            finally
+            {
+                if (window != null)
+                {
+                    window.Close();
+                }
+
+                DocumentationEvents.Documented -= failing;
+                DocumentationEvents.Documented -= documented;
+                DocumentationEvents.Undocumented -= undocumented;
+                DocumentationEvents.Saved -= saved;
+                DocumentationEvents.PostprocessorsChanged -= postprocessors;
+                DocumentationEvents.SectionsGenerated -= generated;
+                DocumentationEvents.ExportStarting -= starting;
+                DocumentationEvents.ExportFinished -= finished;
+            }
+        }
+
+        // What the CLI's --target accepts. Expected is the name the object is documented under, or null when the target
+        // is refused; resolving the id's own asset: link must give it back.
+        [TestCase("Crate.prefab", "Crate")]
+        [TestCase("Crate.prefab#Lid", "Lid")]
+        [TestCase("Level.unity#Door/Hinge", "Hinge")]
+        [TestCase("Level.unity#Hinge", null)]
+        [TestCase("Crate.prefab#Nothing", null)]
+        [TestCase("Notes.txt#Lid", null)]
+        [TestCase("Missing.prefab", null)]
+        [TestCase("asset:not-a-guid", null)]
+        [TestCase("", null)]
+        public void Target_ResolvesPathsHierarchyPathsAndLinks(string target, string expected)
+        {
+            string text = target.Length == 0 || target.StartsWith("asset:") ? target : $"{k_Copy}/{target}";
+            bool resolved = DocumentTarget.TryResolve(text, out DocumentId id, out string problem);
+            Assert.That(resolved, Is.EqualTo(expected != null), problem);
+            if (!resolved)
+            {
+                Assert.That(problem, Is.Not.Empty);
+                return;
+            }
+
+            Documentation.Document(id);
+            Assert.That(Documentation.GetName(id), Is.EqualTo(expected));
+            Assert.That(DocumentTarget.TryResolve(id.ToString(), out DocumentId again, out _) && again == id, Is.True);
         }
 
         private T Load<T>(string name) where T : Object => AssetDatabase.LoadAssetAtPath<T>($"{k_Copy}/{name}");

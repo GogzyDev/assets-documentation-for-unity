@@ -15,7 +15,7 @@ namespace AssetsDocumentation
         [MenuItem("Window/Assets Documentation/Export Documentation", priority = 20)]
         private static void ExportFromMenu()
         {
-            ExportReport report = Exporter.Run();
+            ExportResult report = Exporter.Run();
             Debug.Log($"Assets Documentation: {report.Message}");
             Open();
         }
@@ -35,10 +35,10 @@ namespace AssetsDocumentation
         {
             rootVisualElement.Clear();
             PackageStyles.Add(rootVisualElement, "Common", "Windows");
-            ExportReport report = ExportReport.Last();
+            ExportResult report = ExportResult.Last();
 
             var toolbar = new VisualElement().WithClass("ad-toolbar").WithClass("ad-window__toolbar");
-            toolbar.Add(new Label(report == null ? "No export yet" : $"Export of {report.FinishedAt}").WithClass("ad-popup__title").WithClass("ad-grow"));
+            toolbar.Add(new Label(report == null ? "No export yet" : $"Export of {report.FinishedAt:yyyy-MM-dd HH:mm:ss}").WithClass("ad-popup__title").WithClass("ad-grow"));
             toolbar.Add(new Button(ExportSettingsProvider.OpenOutputFolder) { text = "Open Folder" });
             toolbar.Add(new Button(() =>
             {

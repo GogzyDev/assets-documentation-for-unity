@@ -1,4 +1,5 @@
 using System;
+using System.Reflection;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
@@ -174,63 +175,46 @@ namespace AssetsDocumentation
         }
 
         /// <summary>
-        /// A Markdown link to <paramref name="target"/>, an asset or an object stored in one, titled
-        /// <paramref name="text"/> or its name; plain text when it can't be linked, as for an object in an unsaved scene.
+        /// A Markdown link to <paramref name="target"/>, as <see cref="Documentation.Link(Object, string)"/> makes it, and
+        /// declares what its text depends on: the asset's path for an asset, the asset holding it for an object.
         /// </summary>
         public string Link(Object target, string text = null)
         {
-            if (target == null)
-            {
-                return text ?? string.Empty;
-            }
-
-            text ??= target is Component component ? component.gameObject.name : target.name;
-            Link? link = AssetsDocumentation.Link.ForObject(target, out _);
-            if (!link.HasValue)
-            {
-                return text;
-            }
-
-            // The name shown lives in the asset's path for an asset, and in the asset holding it for an object.
-            if (link.Value.TryGetDocument(out DocumentId id))
+            Object linked = target is Component component ? component.gameObject : target;
+            if (linked != null && AssetsDocumentation.Link.ForObject(linked, out _) is { } link && link.TryGetDocument(out DocumentId id))
             {
                 m_Dependencies.Add(id.IsAsset ? (DependencyKind.AssetPath, id.AssetGuid) : (DependencyKind.Asset, id.AssetGuid));
             }
 
-            return LinkAuthoring.Markdown(text, link.Value);
+            return Documentation.Link(target, text);
         }
 
         /// <summary>
-        /// A Markdown link to <paramref name="type"/>, titled <paramref name="text"/> or its name: to its script for a
-        /// project type, to Unity's Scripting API for one of Unity's own types, plain text otherwise.
+        /// A Markdown link to <paramref name="type"/>, as <see cref="Documentation.Link(Type, string)"/> makes it, and
+        /// declares the type's name, so the section goes out of date when the type is renamed.
         /// </summary>
         public string Link(Type type, string text = null)
         {
-            if (type == null)
+            if (type != null && Documentation.IsProjectType(type))
             {
-                return text ?? string.Empty;
+                m_Dependencies.Add((DependencyKind.TypeName, AssetsDocumentation.Link.NameOf(type)));
             }
 
-            text ??= type.Name;
-            string name = AssetsDocumentation.Link.NameOf(type);
-            if (ProjectTypes.Find(name) == type)
+            return Documentation.Link(type, text);
+        }
+
+        /// <summary>
+        /// A Markdown link to <paramref name="member"/>, as <see cref="Documentation.Link(MemberInfo, string)"/> makes it,
+        /// and declares its type's code, so the section goes out of date when the member is renamed or removed.
+        /// </summary>
+        public string Link(MemberInfo member, string text = null)
+        {
+            if (member?.DeclaringType != null && Documentation.IsProjectType(member.DeclaringType))
             {
-                m_Dependencies.Add((DependencyKind.TypeName, name));
-                return LinkAuthoring.Markdown(text, AssetsDocumentation.Link.ForType(type));
+                DependsOnType(member.DeclaringType);
             }
 
-            // Unity's Scripting API covers the engine modules; packages (UnityEngine.UI, ...) have their own manuals.
-            string assembly = type.Assembly.GetName().Name;
-            // Pages are named by the namespace below UnityEngine ("AI.NavMeshAgent"), with "_" for a generic's backtick.
-            string ns = type.Namespace ?? string.Empty;
-            bool engine = ns == "UnityEngine" || ns.StartsWith("UnityEngine.", StringComparison.Ordinal);
-            if (engine && assembly.StartsWith("UnityEngine.", StringComparison.Ordinal) && assembly.EndsWith("Module", StringComparison.Ordinal) && type.IsPublic)
-            {
-                string page = (ns.Length > "UnityEngine".Length ? ns.Substring("UnityEngine.".Length) + "." : string.Empty) + type.Name.Replace('`', '_');
-                return $"[{text}](https://docs.unity3d.com/ScriptReference/{page}.html)";
-            }
-
-            return text;
+            return Documentation.Link(member, text);
         }
 
         // The asset an object is stored in: its own path for an asset, its scene or prefab otherwise.

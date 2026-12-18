@@ -85,6 +85,7 @@ namespace AssetsDocumentation
         {
             saveChangesMessage = "This documentation has unsaved changes. Save them?";
             DocumentationStore.Changed += OnStoreChanged;
+            PostprocessorStore.Changed += OnPostprocessorsStored;
             GeneratedSections.Changed += OnSectionsChanged;
             ShortcutManager.instance.shortcutBindingChanged += OnShortcutBindingChanged;
         }
@@ -92,6 +93,7 @@ namespace AssetsDocumentation
         private void OnDisable()
         {
             DocumentationStore.Changed -= OnStoreChanged;
+            PostprocessorStore.Changed -= OnPostprocessorsStored;
             GeneratedSections.Changed -= OnSectionsChanged;
             ShortcutManager.instance.shortcutBindingChanged -= OnShortcutBindingChanged;
         }
@@ -235,23 +237,51 @@ namespace AssetsDocumentation
             UpdatePreview();
         }
 
-        // Copies the saved postprocessors into the draft, unless it has changes; leaves the panel alone when nothing
-        // changed on disk, so a click that focuses the window lands on the field under it.
+        // Copies the saved postprocessors into the draft; leaves the panel alone when nothing changed on disk, so a click
+        // that focuses the window lands on the field under it. A draft with changes keeps them, and postprocessors added
+        // since it was loaded (by code, such as a Documented handler) join it, so saving keeps both.
         private void LoadPostprocessors()
         {
-            if (m_PostprocessorsChanged)
+            IReadOnlyList<DocumentationPostprocessor> saved = PostprocessorStore.Get(Id);
+            string described = PostprocessorStore.Describe(saved);
+            if (described == m_SavedPostprocessors)
             {
                 return;
             }
 
-            IReadOnlyList<DocumentationPostprocessor> saved = PostprocessorStore.Get(Id);
-            string described = PostprocessorStore.Describe(saved);
-            if (described != m_SavedPostprocessors)
+            if (m_PostprocessorsChanged)
+            {
+                List<string> before = (m_SavedPostprocessors ?? string.Empty).Split('\n').ToList();
+                foreach (DocumentationPostprocessor postprocessor in saved.Where(p => p != null))
+                {
+                    if (!before.Remove(PostprocessorStore.Describe(new[] { postprocessor })))
+                    {
+                        m_DraftPostprocessors.Add(PostprocessorStore.Copy(postprocessor));
+                    }
+                }
+
+                m_SavedPostprocessors = described;
+                m_PostprocessorsChanged = PostprocessorStore.Describe(m_DraftPostprocessors) != m_SavedPostprocessors;
+            }
+            else
             {
                 m_DraftPostprocessors = saved.Select(PostprocessorStore.Copy).ToList();
                 m_SavedPostprocessors = described;
-                m_Postprocessors?.Rebuild();
             }
+
+            m_Postprocessors?.Rebuild();
+        }
+
+        private void OnPostprocessorsStored(string assetGuid)
+        {
+            if (assetGuid != m_Guid || m_Source == null)
+            {
+                return;
+            }
+
+            LoadPostprocessors();
+            UpdateState();
+            UpdatePreview();
         }
 
         private void OnPostprocessorsChanged()
@@ -345,21 +375,29 @@ namespace AssetsDocumentation
             }
         }
 
-        // Follows changes made in the editor (the Inspector, the project window) unless there's a draft to keep.
+        // Follows changes made in the editor (the Inspector, the project window, code through the API), keeping unsaved
+        // text; LoadPostprocessors keeps unsaved postprocessors the same way.
         private void OnStoreChanged(string assetGuid)
         {
-            if (assetGuid != m_Guid || m_HasDraft || m_PostprocessorsChanged || m_Source == null)
+            if (assetGuid != m_Guid || m_Source == null)
             {
                 return;
             }
 
             if (!DocumentationStore.Exists(Id))
             {
-                Close();
+                if (!m_HasDraft && !m_PostprocessorsChanged)
+                {
+                    Close();
+                }
+
                 return;
             }
 
-            Load();
+            if (!m_HasDraft)
+            {
+                Load();
+            }
         }
     }
 }

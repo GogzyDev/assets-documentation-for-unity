@@ -30,10 +30,10 @@ namespace AssetsDocumentation.Tests
         {
             m_PreviousRoot = DocumentationStore.Root;
             m_PreviousGenerated = GeneratedSections.Folder;
-            m_PreviousReport = ExportReport.LastReportPath;
+            m_PreviousReport = ExportResult.LastReportPath;
             DocumentationStore.Root = Path.Combine("Temp", "AssetsDocumentationTests", Guid.NewGuid().ToString("N"));
             GeneratedSections.Folder = Path.Combine(DocumentationStore.Root, "Generated");
-            ExportReport.LastReportPath = Path.Combine(DocumentationStore.Root, "LastExport.json");
+            ExportResult.LastReportPath = Path.Combine(DocumentationStore.Root, "LastExport.json");
 
             // In the project folder, so links to the original files have a known relative path; Temp is refused.
             m_Output = "ExportTests-" + Guid.NewGuid().ToString("N");
@@ -70,7 +70,7 @@ namespace AssetsDocumentation.Tests
 
             DocumentationStore.Root = m_PreviousRoot;
             GeneratedSections.Folder = m_PreviousGenerated;
-            ExportReport.LastReportPath = m_PreviousReport;
+            ExportResult.LastReportPath = m_PreviousReport;
         }
 
         // {crate}, {spawn} stand for the uids and {spawn-id} for the spawn's id in links, since GUIDs differ per checkout.
@@ -100,7 +100,7 @@ namespace AssetsDocumentation.Tests
         {
             ExportProfile profile = Profile().With(assetLinks: assetLinks, codeLinks: codeLinks, projectFiles: files, writeToc: true);
 
-            ExportReport report = Exporter.Run(profile);
+            ExportResult report = Exporter.Run(profile);
 
             Assert.That(report.Succeeded, Is.True, report.Message);
             Assert.That(report.Errors, Is.Zero, string.Join("\n", report.Problems));
@@ -143,7 +143,7 @@ namespace AssetsDocumentation.Tests
             string[] before = Files();
 
             DocumentationStore.Delete(m_Exit);
-            ExportReport report = Exporter.Run(profile);
+            ExportResult report = Exporter.Run(profile);
 
             Assert.That(report.Deleted, Is.EqualTo(new[] { "TestFixtures/Documentation/Level/Exit.md" }));
             Assert.That(report.Written, Is.EqualTo(new[] { "TestFixtures/Documentation/Level/index.md" }), "Only the list of the scene's pages changed.");
