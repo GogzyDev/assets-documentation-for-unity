@@ -31,6 +31,13 @@ Assets/TestFixtures/Showcase/                 a small documented sample game, fo
 .github/workflows/                            CI, release and docs workflows
 ```
 
+The Easy DocFX profiles in `ProjectSettings/EasyDocFXSettings.asset` build two sites: **Showcase** (the exported
+asset pages of the fixtures, with their API) and **Package** (this package's manual and API).
+
+The Getting Started sample keeps its documentation in `Samples/GettingStarted/Pages~`, not in `AssetsDocumentation/`.
+To change it, choose **Window > Assets Documentation > Samples > Set Up Getting Started**, edit the pages in the
+editor, then move the sample's folders from `AssetsDocumentation/` back into `Pages~`.
+
 ## Design rules
 
 - The package is editor-only. It adds nothing to player builds.

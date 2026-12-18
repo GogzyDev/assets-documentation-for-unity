@@ -5,6 +5,9 @@ inside them, and read it in the editor where the asset is. Exporting pages for a
 
 The package is in development; this manual grows with it.
 
+To try it on a small documented level, import the **Getting Started** sample from the package's **Samples** tab in the
+Package Manager. It asks whether to copy its documentation into your project; its README walks you through the rest.
+
 ## Documenting in the editor
 
 Select an asset, a folder, or a GameObject in a scene or a prefab. Under the Inspector's header, tick
@@ -32,8 +35,8 @@ Link to things in the project with an ordinary Markdown link whose address names
 | --- | --- | --- |
 | an asset or folder | `[Crate](asset:<guid>)` | selects it |
 | an object in a scene or prefab | `[Lid](asset:<guid>/<fileId>)` | selects it, opening its scene first if you agree |
-| a type | `[Player](type:Game.Player)` | opens its script |
-| a member | `[Jump](member:Game.Player.Jump)` | opens its script at the member |
+| a type | `[Player](type:Game.Player)` | opens its script, or its API page with Easy DocFX |
+| a member | `[Jump](member:Game.Player.Jump)` | opens its script at the member, or its API page with Easy DocFX |
 | a file | `[Guide](file:Docs/guide.md)` | opens the file |
 
 You rarely type these: drag assets, scene objects or scripts from the Project or Hierarchy window into the edit
@@ -212,6 +215,24 @@ With the [Unity CLI](https://docs.unity.com/en-us/unity-cli/use-unity-cli) and t
 open editor runs `unity command assets-docs export` (with `--output-path` and `--warnings-as-errors`),
 `unity command assets-docs status` for the last result, and `unity command assets-docs orphans` to list documentation
 whose object no longer exists, or `--remove` it.
+
+### With Easy DocFX
+
+When [Easy DocFX](https://github.com/GogzyDev/easy-docfx-for-unity) is installed, the two packages work together
+through the output folder, which you set in both:
+
+1. In **Project Settings > Easy DocFX**, add a **Folder** section to a profile, with the export's output folder
+   (`Docs/Assets` by default). The section builds the table of contents from the folders and names each group after
+   its `index.md`, so leave **Write toc.yml** off.
+2. Every time Easy DocFX builds that profile, from the editor, batchmode or the Unity CLI, the export runs first, so
+   the site always shows the current pages. If the export fails or has errors, the site isn't built, rather than
+   being built with stale pages; the Export Report says why. Warnings, such as links without a page, don't stop it.
+
+Below the output folder, **Project Settings > Assets Documentation** names the profiles that show the pages, or warns
+when none does. With the default **Code Links** (Xref), links to types and members open their API pages in the site,
+and DocFX reports any it can't find. In the editor, clicking a type or member link opens its API page in the active
+profile's site once it's been generated: the published site when the profile has a Site URL, otherwise the local
+preview. Without a page, the script opens as usual.
 
 ## Where documentation is stored
 

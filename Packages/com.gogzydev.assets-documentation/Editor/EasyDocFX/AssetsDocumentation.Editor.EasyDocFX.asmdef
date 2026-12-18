@@ -1,0 +1,28 @@
+{
+    "name": "AssetsDocumentation.Editor.EasyDocFX",
+    "rootNamespace": "AssetsDocumentation",
+    "references": [
+        "AssetsDocumentation.Editor",
+        "EasyDocFX",
+        "EasyDocFX.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "ASSETS_DOCUMENTATION_HAS_EASY_DOCFX"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.gogzydev.easy-docfx",
+            "expression": "[1.0.0,2.0.0)",
+            "define": "ASSETS_DOCUMENTATION_HAS_EASY_DOCFX"
+        }
+    ],
+    "noEngineReferences": false
+}

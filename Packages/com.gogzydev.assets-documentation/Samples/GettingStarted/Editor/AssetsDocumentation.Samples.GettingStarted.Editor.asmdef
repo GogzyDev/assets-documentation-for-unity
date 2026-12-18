@@ -1,0 +1,12 @@
+{
+    "name": "AssetsDocumentation.Samples.GettingStarted.Editor",
+    "rootNamespace": "AssetsDocumentation.Samples.GettingStarted",
+    "references": [
+        "AssetsDocumentation.Editor",
+        "AssetsDocumentation.Samples.GettingStarted"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "autoReferenced": false
+}

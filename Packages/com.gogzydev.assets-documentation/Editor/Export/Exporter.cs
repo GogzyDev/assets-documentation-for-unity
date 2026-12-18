@@ -401,14 +401,22 @@ namespace AssetsDocumentation
             switch (profile.CodeLinks)
             {
                 case CodeLinkStyle.Xref:
-                    // DocFX's uids: Global. for a type outside any namespace, and * for a method's overloads.
-                    string uid = string.IsNullOrEmpty(type.Namespace) ? "Global." + link.Target : link.Target;
-                    return LinkRewrite.To("xref:" + uid + (member is MethodBase ? "*" : string.Empty));
+                    return LinkRewrite.To("xref:" + DocfxUid(link.Target, type, member));
                 case CodeLinkStyle.UrlPattern:
                     return LinkRewrite.To((profile.CodeUrlPattern ?? string.Empty).Replace("{name}", link.Target));
                 default:
                     return LinkRewrite.ToText;
             }
+        }
+
+        /// <summary>
+        /// DocFX's uid of a type or member link's target, as Easy DocFX names them: <c>Global.</c> before a type outside
+        /// any namespace, and <c>*</c> after a method or constructor for its overloads' page.
+        /// </summary>
+        internal static string DocfxUid(string target, Type type, MemberInfo member)
+        {
+            string uid = string.IsNullOrEmpty(type.Namespace) ? "Global." + target : target;
+            return member is MethodBase ? uid + "*" : uid;
         }
 
         private static bool IsProjectFile(string path) =>

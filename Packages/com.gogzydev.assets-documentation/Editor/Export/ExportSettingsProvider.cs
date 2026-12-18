@@ -16,6 +16,7 @@ namespace AssetsDocumentation
 
         private SerializedObject m_Settings;
         private HelpBox m_FolderProblem;
+        private HelpBox m_FolderNote;
         private HelpBox m_Status;
         private VisualElement m_UrlPattern;
 
@@ -48,6 +49,8 @@ namespace AssetsDocumentation
             page.Add(folderRow);
             m_FolderProblem = new HelpBox(string.Empty, HelpBoxMessageType.Error);
             page.Add(m_FolderProblem);
+            m_FolderNote = new HelpBox(string.Empty, HelpBoxMessageType.Info);
+            page.Add(m_FolderNote);
             page.Add(Field("m_IncludeFolders"));
             page.Add(Field("m_ExcludeFolders"));
 
@@ -92,6 +95,10 @@ namespace AssetsDocumentation
             bool valid = Exporter.CheckOutputFolder(profile.OutputFolder, out string problem);
             m_FolderProblem.text = problem;
             m_FolderProblem.style.display = valid ? DisplayStyle.None : DisplayStyle.Flex;
+            FolderNote? note = valid ? OptionalIntegrations.DescribeOutputFolder?.Invoke(profile.OutputFolder) : null;
+            m_FolderNote.style.display = note?.Message == null ? DisplayStyle.None : DisplayStyle.Flex;
+            m_FolderNote.text = note?.Message;
+            m_FolderNote.messageType = note?.IsWarning == true ? HelpBoxMessageType.Warning : HelpBoxMessageType.Info;
             m_UrlPattern.style.display = profile.CodeLinks == CodeLinkStyle.UrlPattern ? DisplayStyle.Flex : DisplayStyle.None;
 
             ExportReport last = ExportReport.Last();

@@ -11,8 +11,8 @@ namespace AssetsDocumentation
 {
     /// <summary>
     /// Resolves links in the editor: whether a link's target still exists, so a broken link shows as broken, and what
-    /// clicking it does — select an asset or object (opening its scene when needed), open a type's or member's script,
-    /// or open a file.
+    /// clicking it does — select an asset or object (opening its scene when needed), open a type's or member's page or
+    /// script, or open a file.
     /// </summary>
     internal static class LinkTargets
     {
@@ -74,11 +74,11 @@ namespace AssetsDocumentation
                     DocumentTargets.Reveal(id);
                     break;
                 case LinkKind.Type:
-                    OpenScript(ProjectTypes.Find(link.Target), null);
+                    OpenCode(link.Target, ProjectTypes.Find(link.Target), null);
                     break;
                 case LinkKind.Member:
                     MemberInfo member = ProjectTypes.FindMember(link.Target, out Type type);
-                    OpenScript(type, member);
+                    OpenCode(link.Target, type, member);
                     break;
                 case LinkKind.File:
                     if (link.Target.StartsWith("Assets/", StringComparison.Ordinal) || link.Target.StartsWith("Packages/", StringComparison.Ordinal))
@@ -91,6 +91,15 @@ namespace AssetsDocumentation
                     }
 
                     break;
+            }
+        }
+
+        // The API page when a documentation site has one (with Easy DocFX), otherwise the script.
+        private static void OpenCode(string target, Type type, MemberInfo member)
+        {
+            if (OptionalIntegrations.OpenCodePage?.Invoke(Exporter.DocfxUid(target, type, member), type, member) != true)
+            {
+                OpenScript(type, member);
             }
         }
 
