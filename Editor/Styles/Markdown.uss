@@ -1,0 +1,185 @@
+/* Rendered Markdown. Colours come from the Editor's theme variables, so pages follow the light and dark skin. */
+
+.md-root {
+    flex-direction: column;
+    padding: 2px 10px 8px 10px;
+    color: var(--unity-colors-label-text);
+    font-size: 12px;
+    white-space: normal;
+}
+
+/* Every label of a page has one of these classes; they replace Unity's default label spacing. */
+
+.md-heading-1, .md-heading-2, .md-heading-3, .md-heading-4, .md-heading-5, .md-heading-6,
+.md-paragraph, .md-tight, .md-html, .md-html-p, .md-code-block__text, .md-list-item__marker {
+    white-space: normal;
+    margin: 0;
+    padding: 0;
+}
+
+/* Headings */
+
+.md-heading-1,
+.md-heading-2,
+.md-heading-3,
+.md-heading-4,
+.md-heading-5,
+.md-heading-6 {
+    margin-top: 10px;
+    margin-bottom: 4px;
+    color: var(--unity-colors-default-text);
+    -unity-font-style: bold;
+}
+
+.md-heading-1 {
+    font-size: 18px;
+    padding-bottom: 4px;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--unity-colors-default-border);
+}
+
+.md-heading-2 {
+    font-size: 15px;
+    padding-bottom: 3px;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--unity-colors-default-border);
+}
+
+.md-heading-3 { font-size: 13px; }
+.md-heading-4 { font-size: 12px; }
+.md-heading-5 { font-size: 11px; }
+.md-heading-6 { font-size: 11px; -unity-font-style: bold-and-italic; }
+
+/* Text */
+
+.md-paragraph,
+.md-html {
+    margin-bottom: 6px;
+}
+
+/* Code blocks use the Editor's own monospace font: nothing to ship, and nothing written into the project. */
+
+.md-code-block {
+    margin-top: 2px;
+    margin-bottom: 8px;
+    padding: 8px 10px;
+    border-width: 1px;
+    border-radius: 4px;
+    border-color: var(--unity-colors-box-border);
+    background-color: var(--unity-colors-box-background);
+}
+
+/* pre-wrap keeps indentation; long lines still wrap instead of overflowing. */
+.md-code-block__text {
+    white-space: pre-wrap;
+    font-size: 11px;
+    -unity-font-definition: resource("Fonts/RobotoMono/RobotoMono-Regular SDF.asset");
+}
+
+/* Lists */
+
+.md-list {
+    margin-bottom: 6px;
+}
+
+.md-list-item {
+    flex-direction: row;
+    margin-bottom: 2px;
+}
+
+.md-list-item__marker {
+    min-width: 18px;
+    margin-right: 4px;
+    color: var(--unity-colors-preview-text);
+    -unity-text-align: upper-right;
+}
+
+.md-list-item__content {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+/* Quotes */
+
+.md-quote {
+    margin-top: 2px;
+    margin-bottom: 6px;
+    padding-left: 8px;
+    border-left-width: 3px;
+    border-left-color: var(--unity-colors-default-border);
+}
+
+/* Tables */
+
+.md-table {
+    margin-top: 2px;
+    margin-bottom: 8px;
+    border-width: 1px;
+    border-radius: 4px;
+    border-color: var(--unity-colors-default-border);
+    overflow: hidden;
+}
+
+.md-table-header,
+.md-table-row {
+    flex-direction: row;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--unity-colors-default-border);
+}
+
+.md-table-header {
+    background-color: var(--unity-colors-alternated_rows-background);
+    -unity-font-style: bold;
+}
+
+.md-table-cell {
+    flex-grow: 1;
+    flex-basis: 0;
+    padding: 4px 8px;
+    border-right-width: 1px;
+    border-right-color: var(--unity-colors-default-border);
+}
+
+.md-table-cell--center {
+    -unity-text-align: upper-center;
+}
+
+.md-table-cell--right {
+    -unity-text-align: upper-right;
+}
+
+/* Rules */
+
+.md-rule {
+    height: 1px;
+    margin-top: 8px;
+    margin-bottom: 8px;
+    background-color: var(--unity-colors-separator-background);
+}
+
+/* An empty line made with <br> on a line of its own. */
+.md-blank-line {
+    height: 14px;
+}
+
+/* Links */
+
+.md-link-hover {
+    cursor: link;
+}
+
+/* HTML */
+
+.md-html-p {
+    margin-bottom: 6px;
+}
+
+.md-details {
+    margin-bottom: 6px;
+}
+
+.md-image {
+    max-width: 100%;
+    margin-top: 4px;
+    margin-bottom: 4px;
+}

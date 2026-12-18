@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bd09e326e4eea807ba1713d9d823fba, type: 3}
+  m_Name: Forest Spawns
+  m_EditorClassIdentifier: AssetsDocumentation.Samples.GettingStarted::AssetsDocumentation.Samples.GettingStarted.SpawnTable
+  m_Entries:
+  - m_Enemy: {fileID: 6484771689207289398, guid: 7957dcb746fa10d778f8bbdf0357c40a, type: 3}
+    m_Weight: 3
+  - m_Enemy: {fileID: 7992799591573974545, guid: 3a14377281e50a981bb027ce9a8047a3, type: 3}
+    m_Weight: 1

@@ -1,0 +1,19 @@
+{
+  "name": "com.gogzydev.assets-documentation",
+  "version": "0.1.0",
+  "displayName": "Assets Documentation",
+  "description": "Write Markdown documentation for assets, folders, scenes and prefabs, and the objects inside them, and read it in the editor where the asset is. Optionally export it as pages for a documentation site.",
+  "unity": "6000.6",
+  "license": "MIT",
+  "documentationUrl": "https://gogzydev.github.io/assets-documentation-for-unity/",
+  "changelogUrl": "https://github.com/gogzydev/assets-documentation-for-unity/blob/main/Packages/com.gogzydev.assets-documentation/CHANGELOG.md",
+  "author": { "name": "GogzyDev", "url": "https://github.com/gogzydev" },
+  "keywords": ["documentation", "markdown", "assets", "docs"],
+  "samples": [
+    {
+      "displayName": "Getting Started",
+      "description": "A small documented level, with prefabs, a scene, a spawn table and a postprocessor of your own. Its documentation is copied into the project when you import it, or later from Window > Assets Documentation > Samples.",
+      "path": "Samples~/GettingStarted"
+    }
+  ]
+}
