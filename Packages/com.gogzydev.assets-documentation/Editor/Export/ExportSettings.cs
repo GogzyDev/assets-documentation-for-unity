@@ -8,33 +8,33 @@ namespace AssetsDocumentation
     internal enum AssetLinkStyle
     {
         /// <summary>A relative path to the target's page: works on any Markdown site, GitHub included.</summary>
-        RelativePath,
+        RelativePath = 0,
 
         /// <summary>A DocFX <c>xref:</c> to the uid in the target page's front matter.</summary>
-        Xref,
+        Xref = 1,
     }
 
     /// <summary>How the export writes links to types and members.</summary>
     internal enum CodeLinkStyle
     {
         /// <summary>A DocFX <c>xref:</c> to the uid DocFX and Easy DocFX give the type or member.</summary>
-        Xref,
+        Xref = 0,
 
         /// <summary>A URL made from <see cref="ExportSettings.CodeUrlPattern"/>.</summary>
-        UrlPattern,
+        UrlPattern = 1,
 
         /// <summary>The link's text only.</summary>
-        PlainText,
+        PlainText = 2,
     }
 
     /// <summary>What the export does with images and file links that point at files in the project.</summary>
     internal enum ProjectFileHandling
     {
         /// <summary>Copies the file into the export and links the copy, for sites built from the export folder alone.</summary>
-        Copy,
+        Copy = 0,
 
         /// <summary>Links the file where it is in the project, for sites that can reach the project's files.</summary>
-        LinkToOriginal,
+        LinkToOriginal = 1,
     }
 
     /// <summary>

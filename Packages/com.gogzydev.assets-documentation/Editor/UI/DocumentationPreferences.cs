@@ -10,17 +10,17 @@ namespace AssetsDocumentation
     internal enum PopupOpenMethod
     {
         /// <summary>Opens after the pointer rests on the header, closes after it leaves.</summary>
-        Hover,
+        Hover = 0,
 
         /// <summary>Opens with a button in the header, closes when it loses focus.</summary>
-        Button,
+        Button = 1,
     }
 
     /// <summary>Where the documentation popup opens.</summary>
     internal enum PopupPlacement
     {
-        UnderHeader,
-        BesideInspector,
+        UnderHeader = 0,
+        BesideInspector = 1,
     }
 
     /// <summary>
