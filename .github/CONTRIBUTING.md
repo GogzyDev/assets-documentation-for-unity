@@ -94,7 +94,8 @@ and check the result through the public behaviour, over tests of private details
 
 - Use [Conventional Commits](https://www.conventionalcommits.org/): `feat:`, `fix:`, `docs:`, `test:`, `refactor:`,
   `chore:`, `ci:`; add `!` for breaking changes. Versions and the changelog are generated from commit messages.
-- Give the pull request a Conventional Commit title: a squash merge uses it as the commit subject.
+- Changes reach `main` only through pull requests that pass CI. Give the pull request a Conventional Commit title: a
+  squash merge uses it as the commit subject.
 - Keep pull requests focused. Include tests, and update `Documentation~/` when user-visible behaviour changes.
 - Open an issue first for larger changes or new dependencies.
 - Releases, tags and the `upm` branch are handled by CI only.
@@ -104,7 +105,7 @@ and check the result through the public behaviour, over tests of private details
 Maintainers release by starting **Actions > Release** on `main`; it refuses a commit whose CI didn't pass.
 
 1. semantic-release picks the version from the Conventional Commits since the last `v*` tag, updates `package.json`
-   and `CHANGELOG.md` on `main`, and tags `v<version>`. Until 1.0, breaking changes raise the minor version.
+   and `CHANGELOG.md` on `main`, and tags `v<version>`.
 2. `Tooling/release/upm.sh` commits the package to the root of the `upm` branch (`Samples` renamed to `Samples~`, no
    tests), tags it `<version>` for OpenUPM and git URLs, and creates the GitHub Release from the changelog.
 3. The Documentation workflow builds the site from the Easy DocFX **Package** profile and publishes it to GitHub
