@@ -1,0 +1,83 @@
+# Builds the package's documentation site (the Package profile in Project Settings > Easy DocFX: the manual and the
+# public API) and publishes it to GitHub Pages. The Release workflow runs it for each release; it can also be run by
+# hand. Adapted from Easy DocFX's sample workflow (Samples~/GitHubActions/docs.yml in that package).
+name: Documentation
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: The tag to document.
+        type: string
+        default: ""
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: documentation
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build the documentation
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+
+      - uses: actions/cache@v6
+        with:
+          path: Library
+          key: Library-docs-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/packages-lock.json') }}
+          restore-keys: Library-docs-
+
+      # Writes Library/EasyDocFX/: the manifest, the assemblies it needs and the build tool.
+      - name: Collect
+        uses: game-ci/unity-builder@v6
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          # The project makes no player builds, so Unity must not add the Linux toolchain packages to the manifest.
+          GAME_CI_DOCKER_ENV: UNITY_DISABLE_LINUX_AUTO_TOOLCHAIN_INSTALLATION=1
+        with:
+          targetPlatform: StandaloneLinux64
+          buildMethod: EasyDocFX.DocsCommandLine.Generate
+          customParameters: -collectOnly -outputFolder _site -profile Package
+          versioning: None
+          runAsHostUser: true
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      # DocFX and the Unity xref map, downloaded on the first run.
+      - uses: actions/cache@v6
+        with:
+          path: ~/.local/share/EasyDocFX
+          key: EasyDocFX-${{ hashFiles('Library/EasyDocFX/tool/EasyDocFX.Tool.dll') }}
+
+      - name: Build the site
+        run: dotnet Library/EasyDocFX/tool/EasyDocFX.Tool.dll build --manifest Library/EasyDocFX/manifest.json
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    name: Publish to GitHub Pages
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -98,6 +98,19 @@ and check the result through the public behaviour, over tests of private details
 - Open an issue first for larger changes or new dependencies.
 - Releases, tags and the `upm` branch are handled by CI only.
 
+## Releasing
+
+Maintainers release by starting **Actions > Release** on `main`; it refuses a commit whose CI didn't pass.
+
+1. semantic-release picks the version from the Conventional Commits since the last `v*` tag, updates `package.json`
+   and `CHANGELOG.md` on `main`, and tags `v<version>`. Until 1.0, breaking changes raise the minor version.
+2. `Tooling/release/upm.sh` commits the package to the root of the `upm` branch (`Samples` renamed to `Samples~`, no
+   tests), tags it `<version>` for OpenUPM and git URLs, and creates the GitHub Release from the changelog.
+3. The Documentation workflow builds the site from the Easy DocFX **Package** profile and publishes it to GitHub
+   Pages. It can also be run on its own.
+
+Pushes go over SSH with the `RELEASE_DEPLOY_KEY` deploy key. Version tags can't be moved or deleted.
+
 ## License
 
 By contributing, you agree that your contributions are licensed under the repository's MIT license.

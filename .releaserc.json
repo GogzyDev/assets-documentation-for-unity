@@ -1,0 +1,27 @@
+{
+  "branches": ["main"],
+  "repositoryUrl": "git@github.com:GogzyDev/assets-documentation-for-unity.git",
+  "tagFormat": "v${version}",
+  "plugins": [
+    ["@semantic-release/commit-analyzer", { "preset": "conventionalcommits" }],
+    ["@semantic-release/release-notes-generator", { "preset": "conventionalcommits" }],
+    [
+      "@semantic-release/changelog",
+      { "changelogFile": "Packages/com.gogzydev.assets-documentation/CHANGELOG.md", "changelogTitle": "# Changelog" }
+    ],
+    [
+      "@semantic-release/exec",
+      {
+        "prepareCmd": "Tooling/release/upm.sh prepare ${nextRelease.version}",
+        "publishCmd": "Tooling/release/upm.sh publish ${nextRelease.version}"
+      }
+    ],
+    [
+      "@semantic-release/git",
+      {
+        "assets": ["Packages/com.gogzydev.assets-documentation/package.json", "Packages/com.gogzydev.assets-documentation/CHANGELOG.md"],
+        "message": "chore(release): ${nextRelease.version} [skip ci]"
+      }
+    ]
+  ]
+}
