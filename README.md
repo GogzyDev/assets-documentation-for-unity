@@ -3,8 +3,6 @@
 Write Markdown documentation for your Unity project's assets, folders, scenes and prefabs, and the objects inside
 them, and read it in the editor where the asset is.
 
-> **In development.** There is no release yet. This page describes what the package is being built to do.
-
 ## Read it without leaving the Inspector
 
 A documented asset or object has a tinted **Documentation** row under the Inspector's header. Rest the pointer on it
@@ -39,11 +37,36 @@ that aren't open included. Select an entry to read its page; double-click it to 
 - **Markdown Reference:** every supported element, with its source and how it renders, ready to copy.
 - **Export:** optionally write the documentation as Markdown pages for a documentation site, from the editor,
   batchmode or the Unity CLI.
+- **Scripting and automation:** an API and events for your own editor tools, such as adding generated sections to
+  everything newly documented; batchmode export and checks for CI; Unity CLI commands for scripts and agents.
 - **Easy DocFX integration:** with [Easy DocFX](https://github.com/GogzyDev/easy-docfx-for-unity) installed, the
   asset pages become a section of your project's documentation site next to its API reference. They're exported
   before every site build, and links to your scripts lead to their API pages.
 
 <img src="https://raw.githubusercontent.com/GogzyDev/assets-documentation-for-unity/main/.github/images/Markdown_reference_window_ss.png" alt="The Markdown Reference window" width="320">
+
+## Install
+
+From [OpenUPM](https://openupm.com/packages/com.gogzydev.assets-documentation/):
+
+```
+openupm add com.gogzydev.assets-documentation
+```
+
+Or in **Package Manager > + > Install package from git URL**:
+
+```
+https://github.com/GogzyDev/assets-documentation-for-unity.git#upm
+```
+
+Add `#<version>` instead of `#upm` to pin a release, such as `#1.0.0`.
+
+## Get started
+
+Select an asset and tick **Documentation** under the Inspector's header. To try it first, import the **Getting
+Started** sample from the Package Manager and follow its README. The
+[documentation](https://gogzydev.github.io/assets-documentation-for-unity/) covers editing, links, generated sections,
+export, scripting, CI and troubleshooting.
 
 ## Requirements
 
@@ -51,7 +74,8 @@ Unity 6.6 or newer. No other packages; Easy DocFX is optional.
 
 ## License
 
-MIT. See [LICENSE](LICENSE.md).
+MIT. See [LICENSE](LICENSE.md). The package includes Markdig; see
+[Third Party Notices](Packages/com.gogzydev.assets-documentation/Third%20Party%20Notices.md).
 
 ## Contributing
 
