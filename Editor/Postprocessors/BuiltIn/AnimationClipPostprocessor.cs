@@ -13,7 +13,7 @@ namespace AssetsDocumentation
     /// Events and animated properties tie a clip to code and object names, which is what renames break.
     /// </summary>
     [Serializable]
-    internal sealed class AnimationClipPostprocessor : BuiltInPostprocessor
+    public sealed class AnimationClipPostprocessor : BuiltInPostprocessor
     {
         [Tooltip("List the events, which call methods on the animated object.")]
         [SerializeField] private bool m_Events = true;
@@ -35,7 +35,7 @@ namespace AssetsDocumentation
         public override bool AppliesTo(Object target) =>
             target is AnimationClip clip && EditorUtility.IsPersistent(clip) && !clip.name.StartsWith("__preview__", StringComparison.Ordinal);
 
-        protected override void Write(PostprocessContext context, StringBuilder text)
+        private protected override void Write(PostprocessContext context, StringBuilder text)
         {
             var clip = (AnimationClip)context.Target;
             AnimationClipSettings settings = AnimationUtility.GetAnimationClipSettings(clip);

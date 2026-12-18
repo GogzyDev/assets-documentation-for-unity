@@ -13,7 +13,7 @@ namespace AssetsDocumentation
     /// documentation, so a scene's page leads to everything documented in it. Reads documentation only.
     /// </summary>
     [Serializable]
-    internal sealed class DocumentedObjectsPostprocessor : BuiltInPostprocessor
+    public sealed class DocumentedObjectsPostprocessor : BuiltInPostprocessor
     {
         [Tooltip("Show the first line of each object's documentation.")]
         [SerializeField] private bool m_FirstLine = true;
@@ -32,7 +32,7 @@ namespace AssetsDocumentation
         public override bool AppliesTo(Object target) =>
             EditorUtility.IsPersistent(target) && AssetDatabase.IsMainAsset(target) && (target is SceneAsset || target is GameObject);
 
-        protected override void Write(PostprocessContext context, StringBuilder text)
+        private protected override void Write(PostprocessContext context, StringBuilder text)
         {
             context.DependsOnDocumentation(context.Target);
             string guid = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(context.Target));

@@ -35,6 +35,9 @@ namespace AssetsDocumentation
         /// <summary>Raised with an asset's GUID after documentation of the asset or of an object in it changed.</summary>
         public static event Action<string> Changed;
 
+        // Set while documentation moves with its GameObject, so the events it raises say so.
+        private static bool s_Moving;
+
         public static bool Exists(DocumentId id) => File.Exists(PathOf(id));
 
         /// <summary>Returns the documentation of <paramref name="id"/>, or null when it isn't documented.</summary>
@@ -44,12 +47,29 @@ namespace AssetsDocumentation
             return File.Exists(path) ? CompanionFormat.Read(id, File.ReadAllText(path, Encoding.UTF8)) : null;
         }
 
-        public static void Write(DocumentationEntry entry)
+        /// <summary>
+        /// Writes <paramref name="entry"/>, raising <see cref="DocumentationEvents.Documented"/> when it's new and
+        /// <see cref="DocumentationEvents.Saved"/> when its text changed. <paramref name="target"/> is the object when
+        /// the caller has it; otherwise it's looked up for a new entry.
+        /// </summary>
+        public static void Write(DocumentationEntry entry, Object target = null)
         {
             string path = PathOf(entry.Id);
+            string previous = File.Exists(path) ? Read(entry.Id)?.Markdown ?? string.Empty : null;
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             File.WriteAllText(path, CompanionFormat.Write(entry), new UTF8Encoding(false));
             Changed?.Invoke(entry.Id.AssetGuid);
+
+            string markdown = entry.Markdown.Replace("\r\n", "\n");
+            if (previous == null)
+            {
+                DocumentationEvents.RaiseDocumented(entry.Id, target != null ? target : DocumentTargets.Find(entry.Id), s_Moving);
+            }
+
+            if (!s_Moving && markdown != (previous ?? string.Empty))
+            {
+                DocumentationEvents.RaiseSaved(entry.Id, entry.Markdown);
+            }
         }
 
         /// <summary>
@@ -67,7 +87,7 @@ namespace AssetsDocumentation
             if (entry == null)
             {
                 entry = new DocumentationEntry(id, NameOf(target), string.Empty);
-                Write(entry);
+                Write(entry, target);
             }
 
             return entry;
@@ -91,6 +111,7 @@ namespace AssetsDocumentation
             }
 
             Changed?.Invoke(id.AssetGuid);
+            DocumentationEvents.RaiseUndocumented(id, s_Moving);
         }
 
         /// <summary>Removes the documentation of an asset and of every object in it.</summary>
@@ -102,10 +123,15 @@ namespace AssetsDocumentation
                 return;
             }
 
+            List<DocumentId> ids = GetDocumentedIds(assetGuid).ToList();
             Directory.Delete(folder, true);
             PostprocessorStore.Forget(assetGuid);
             GeneratedSections.Delete(assetGuid);
             Changed?.Invoke(assetGuid);
+            foreach (DocumentId id in ids)
+            {
+                DocumentationEvents.RaiseUndocumented(id, false);
+            }
         }
 
         /// <summary>Whether the asset or any object in it is documented.</summary>
@@ -172,9 +198,19 @@ namespace AssetsDocumentation
 
             var moved = new DocumentationEntry(to, entry.Name, entry.Markdown);
             moved.OtherFields.AddRange(entry.OtherFields);
-            Write(moved);
-            PostprocessorStore.Move(from, to);
-            Delete(from);
+            s_Moving = true;
+            try
+            {
+                // Postprocessors move first, so a Documented handler sees the documentation complete.
+                PostprocessorStore.Move(from, to);
+                Write(moved);
+                Delete(from);
+            }
+            finally
+            {
+                s_Moving = false;
+            }
+
             return true;
         }
 

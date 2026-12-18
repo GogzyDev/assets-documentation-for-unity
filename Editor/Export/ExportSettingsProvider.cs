@@ -101,19 +101,19 @@ namespace AssetsDocumentation
             m_FolderNote.messageType = note?.IsWarning == true ? HelpBoxMessageType.Warning : HelpBoxMessageType.Info;
             m_UrlPattern.style.display = profile.CodeLinks == CodeLinkStyle.UrlPattern ? DisplayStyle.Flex : DisplayStyle.None;
 
-            ExportReport last = ExportReport.Last();
+            ExportResult last = ExportResult.Last();
             m_Status.style.display = last == null ? DisplayStyle.None : DisplayStyle.Flex;
             if (last != null)
             {
                 m_Status.messageType = !last.Succeeded || last.Errors > 0 ? HelpBoxMessageType.Error : last.Warnings > 0 ? HelpBoxMessageType.Warning : HelpBoxMessageType.Info;
                 string problems = last.Errors + last.Warnings > 0 ? $" {last.Errors} errors, {last.Warnings} warnings; see the report." : string.Empty;
-                m_Status.text = $"Last export, {last.FinishedAt}: {last.Message}{problems}";
+                m_Status.text = $"Last export, {last.FinishedAt:yyyy-MM-dd HH:mm:ss}: {last.Message}{problems}";
             }
         }
 
         private void Export()
         {
-            ExportReport report = Exporter.Run();
+            ExportResult report = Exporter.Run();
             Refresh();
             if (!report.Succeeded || report.Errors + report.Warnings > 0)
             {

@@ -14,7 +14,7 @@ namespace AssetsDocumentation
     /// part of the project. Reads the asset database only; nothing in the folder is loaded.
     /// </summary>
     [Serializable]
-    internal sealed class FolderContentsPostprocessor : BuiltInPostprocessor
+    public sealed class FolderContentsPostprocessor : BuiltInPostprocessor
     {
         [Tooltip("Include what's in its subfolders too.")]
         [SerializeField] private bool m_Nested;
@@ -38,7 +38,7 @@ namespace AssetsDocumentation
 
         public override bool AppliesTo(Object target) => AssetDatabase.IsValidFolder(AssetDatabase.GetAssetPath(target));
 
-        protected override void Write(PostprocessContext context, StringBuilder text)
+        private protected override void Write(PostprocessContext context, StringBuilder text)
         {
             string folder = AssetDatabase.GetAssetPath(context.Target);
             context.DependsOnFolder(folder, m_Nested);

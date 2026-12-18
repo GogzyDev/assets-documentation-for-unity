@@ -15,7 +15,7 @@ namespace AssetsDocumentation
     /// and the atlas each is packed in. Layout and packing are what break when sprites are edited.
     /// </summary>
     [Serializable]
-    internal sealed class SpritePostprocessor : BuiltInPostprocessor
+    public sealed class SpritePostprocessor : BuiltInPostprocessor
     {
         [Tooltip("List each sprite of a texture with several, not only how many there are.")]
         [SerializeField] private bool m_ListSprites = true;
@@ -38,7 +38,7 @@ namespace AssetsDocumentation
             target is Sprite && EditorUtility.IsPersistent(target)
             || target is Texture2D && AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(target)) is TextureImporter { textureType: TextureImporterType.Sprite };
 
-        protected override void Write(PostprocessContext context, StringBuilder text)
+        private protected override void Write(PostprocessContext context, StringBuilder text)
         {
             string path = AssetDatabase.GetAssetPath(context.Target);
             var importer = AssetImporter.GetAtPath(path) as TextureImporter;

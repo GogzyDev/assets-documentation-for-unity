@@ -16,7 +16,7 @@ namespace AssetsDocumentation
     /// this keeps that list in step with the code and the object.
     /// </summary>
     [Serializable]
-    internal sealed class SerializedFieldsPostprocessor : BuiltInPostprocessor
+    public sealed class SerializedFieldsPostprocessor : BuiltInPostprocessor
     {
         private const int k_MaxDepth = 3;
         private const int k_MaxItems = 8;
@@ -60,7 +60,7 @@ namespace AssetsDocumentation
             }
         }
 
-        protected override void Write(PostprocessContext context, StringBuilder text)
+        private protected override void Write(PostprocessContext context, StringBuilder text)
         {
             Object target = context.Target;
             if (target is GameObject gameObject)

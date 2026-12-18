@@ -14,7 +14,7 @@ namespace AssetsDocumentation
     /// from the shader's defaults, which are the material's actual choices.
     /// </summary>
     [Serializable]
-    internal sealed class MaterialPostprocessor : BuiltInPostprocessor
+    public sealed class MaterialPostprocessor : BuiltInPostprocessor
     {
         [Tooltip("List only properties whose value differs from the shader's default.")]
         [SerializeField] private bool m_OnlyChanged = true;
@@ -35,7 +35,7 @@ namespace AssetsDocumentation
 
         public override bool AppliesTo(Object target) => target is Material && EditorUtility.IsPersistent(target);
 
-        protected override void Write(PostprocessContext context, StringBuilder text)
+        private protected override void Write(PostprocessContext context, StringBuilder text)
         {
             var material = (Material)context.Target;
             Shader shader = material.shader;

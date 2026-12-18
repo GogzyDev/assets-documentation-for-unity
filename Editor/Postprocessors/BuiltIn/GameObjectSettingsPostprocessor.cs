@@ -12,7 +12,7 @@ namespace AssetsDocumentation
     /// and treats it, and that aren't visible from its components.
     /// </summary>
     [Serializable]
-    internal sealed class GameObjectSettingsPostprocessor : BuiltInPostprocessor
+    public sealed class GameObjectSettingsPostprocessor : BuiltInPostprocessor
     {
         [SerializeField] private bool m_Tag = true;
         [SerializeField] private bool m_Layer = true;
@@ -32,7 +32,7 @@ namespace AssetsDocumentation
 
         public override bool AppliesTo(Object target) => target is GameObject;
 
-        protected override void Write(PostprocessContext context, StringBuilder text)
+        private protected override void Write(PostprocessContext context, StringBuilder text)
         {
             var gameObject = (GameObject)context.Target;
             if (m_Tag || m_Layer)

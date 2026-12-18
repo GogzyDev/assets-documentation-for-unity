@@ -35,13 +35,12 @@ namespace AssetsDocumentation
 
         private static void OnGenerationStarting(GenerationStartingEventArgs args)
         {
-            ExportProfile export = ExportSettings.instance.Export;
-            if (!Shows(EasyDocFXGenerator.GetProfile(args.Profile), export.OutputFolder))
+            if (!Shows(EasyDocFXGenerator.GetProfile(args.Profile), DocumentationExporter.OutputFolder))
             {
                 return;
             }
 
-            ExportReport report = Exporter.Run(export);
+            ExportResult report = DocumentationExporter.Export();
             string summary = $"Assets Documentation: {report.Message} {report.Errors} errors, {report.Warnings} warnings.";
             if (!report.Succeeded || report.Errors > 0)
             {

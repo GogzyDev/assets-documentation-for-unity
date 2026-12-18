@@ -127,6 +127,7 @@ namespace AssetsDocumentation
         {
             ListOf(id, create: true).Postprocessors.Add(postprocessor);
             Save(id.AssetGuid);
+            DocumentationEvents.RaisePostprocessorsChanged(id);
         }
 
         /// <summary>Writes the loaded file of an asset; deletes it once no object in it has postprocessors.</summary>
@@ -187,6 +188,7 @@ namespace AssetsDocumentation
             }
 
             Save(id.AssetGuid);
+            DocumentationEvents.RaisePostprocessorsChanged(id);
         }
 
         /// <summary>A copy of <paramref name="postprocessor"/> with the same settings; null stays null.</summary>

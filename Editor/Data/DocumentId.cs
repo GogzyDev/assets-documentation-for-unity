@@ -7,7 +7,9 @@ using Object = UnityEngine.Object;
 namespace AssetsDocumentation
 {
     /// <summary>
-    /// Identifies a documented object: the asset that stores it, and the object within that asset.
+    /// Identifies a documentable object, even one that isn't loaded, such as an object in a closed scene: the asset that
+    /// stores it, and the object within that asset. It doesn't change when the asset is renamed or moved, and it's the
+    /// address of an <c>asset:</c> link.
     /// </summary>
     /// <remarks>
     /// <see cref="GlobalObjectId"/> alone isn't stable enough. The same prefab object has a different identifier type in
@@ -16,14 +18,14 @@ namespace AssetsDocumentation
     /// the asset itself stores, so every view of an object maps to the same documentation. The asset's own object (its
     /// main asset, which for a prefab is its root GameObject) has file id 0.
     /// </remarks>
-    internal readonly struct DocumentId : IEquatable<DocumentId>
+    public readonly struct DocumentId : IEquatable<DocumentId>
     {
         /// <summary>The key of the asset's own documentation, used as its file name.</summary>
-        public const string ASSET_KEY = "asset";
+        internal const string ASSET_KEY = "asset";
 
         private const ulong k_FileIdMask = 0x7FFFFFFFFFFFFFFF;
 
-        public DocumentId(string assetGuid, ulong fileId)
+        internal DocumentId(string assetGuid, ulong fileId)
         {
             AssetGuid = assetGuid;
             FileId = fileId;
@@ -39,13 +41,24 @@ namespace AssetsDocumentation
         public bool IsAsset => FileId == 0;
 
         /// <summary>The object's key within its asset: <see cref="ASSET_KEY"/> or the file id.</summary>
-        public string Key => IsAsset ? ASSET_KEY : FileId.ToString(CultureInfo.InvariantCulture);
+        internal string Key => IsAsset ? ASSET_KEY : FileId.ToString(CultureInfo.InvariantCulture);
 
-        /// <summary>The id of an asset's own documentation.</summary>
+        /// <summary>The id of an asset itself, by its GUID.</summary>
+        /// <param name="assetGuid">The asset's GUID, as <c>AssetDatabase.AssetPathToGUID</c> gives it.</param>
         public static DocumentId ForAsset(string assetGuid) => new DocumentId(assetGuid, 0);
 
+        /// <summary>
+        /// Reads an id from its <see cref="ToString"/> form, the address of an <c>asset:</c> link:
+        /// <c>asset:&lt;guid&gt;</c> for an asset, <c>asset:&lt;guid&gt;/&lt;fileId&gt;</c> for an object in it.
+        /// </summary>
+        public static bool TryParse(string text, out DocumentId id)
+        {
+            id = default;
+            return text != null && Link.TryParse(text.Trim(), out Link link) && link.TryGetDocument(out id);
+        }
+
         /// <summary>Reads an id back from an asset GUID and a <see cref="Key"/>.</summary>
-        public static bool TryParse(string assetGuid, string key, out DocumentId id)
+        internal static bool TryParse(string assetGuid, string key, out DocumentId id)
         {
             if (key == ASSET_KEY)
             {
@@ -59,7 +72,9 @@ namespace AssetsDocumentation
         }
 
         /// <summary>
-        /// Gets the id of <paramref name="target"/>, or says why it can't be documented.
+        /// Gets the id of <paramref name="target"/>: an asset or folder, or a GameObject in a prefab or a saved scene. A
+        /// component gives no id; document its GameObject. Returns false with a <paramref name="problem"/> that says why
+        /// when the object can't be documented.
         /// </summary>
         public static bool TryGet(Object target, out DocumentId id, out string problem)
         {
@@ -130,6 +145,11 @@ namespace AssetsDocumentation
 
         public override int GetHashCode() => HashCode.Combine(AssetGuid, FileId);
 
-        public override string ToString() => $"{AssetGuid}/{Key}";
+        public static bool operator ==(DocumentId left, DocumentId right) => left.Equals(right);
+
+        public static bool operator !=(DocumentId left, DocumentId right) => !left.Equals(right);
+
+        /// <summary>The address of an <c>asset:</c> link to the object; <see cref="TryParse(string, out DocumentId)"/> reads it back.</summary>
+        public override string ToString() => AssetGuid == null ? string.Empty : Link.ForDocument(this).Url;
     }
 }

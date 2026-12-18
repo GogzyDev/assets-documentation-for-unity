@@ -13,7 +13,7 @@ namespace AssetsDocumentation
     /// object is made of without anyone keeping that list by hand.
     /// </summary>
     [Serializable]
-    internal sealed class ComponentsPostprocessor : BuiltInPostprocessor
+    public sealed class ComponentsPostprocessor : BuiltInPostprocessor
     {
         [Tooltip("List the Transform too, which every GameObject has.")]
         [SerializeField] private bool m_Transform;
@@ -37,7 +37,7 @@ namespace AssetsDocumentation
 
         public override bool AppliesTo(Object target) => target is GameObject;
 
-        protected override void Write(PostprocessContext context, StringBuilder text)
+        private protected override void Write(PostprocessContext context, StringBuilder text)
         {
             var root = (GameObject)context.Target;
             if (!m_Children)

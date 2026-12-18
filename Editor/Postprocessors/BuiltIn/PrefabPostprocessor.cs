@@ -14,15 +14,15 @@ namespace AssetsDocumentation
     /// prefab and overrides, and the prefabs nested in it. That's what readers need to know before changing one.
     /// </summary>
     [Serializable]
-    internal sealed class PrefabPostprocessor : BuiltInPostprocessor
+    public sealed class PrefabPostprocessor : BuiltInPostprocessor
     {
         /// <summary>How much of an instance's overrides to show.</summary>
         internal enum OverrideDetail
         {
-            None,
-            Summary,
-            Objects,
-            Properties,
+            None = 0,
+            Summary = 1,
+            Objects = 2,
+            Properties = 3,
         }
 
         [Tooltip("For an instance or a variant: how much of its overrides to show.")]
@@ -46,7 +46,7 @@ namespace AssetsDocumentation
             target is GameObject gameObject
             && (IsAssetRoot(gameObject) || PrefabUtility.IsAnyPrefabInstanceRoot(gameObject));
 
-        protected override void Write(PostprocessContext context, StringBuilder text)
+        private protected override void Write(PostprocessContext context, StringBuilder text)
         {
             var gameObject = (GameObject)context.Target;
             List<GameObject> sources = SourcesOf(gameObject);

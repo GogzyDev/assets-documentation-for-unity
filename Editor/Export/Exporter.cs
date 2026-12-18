@@ -71,11 +71,11 @@ namespace AssetsDocumentation
         /// Exports with <paramref name="profile"/>, the project's unless given, into its output folder unless
         /// <paramref name="outputFolder"/> names another. Shows a progress bar in the editor.
         /// </summary>
-        public static ExportReport Run(ExportProfile profile = null, string outputFolder = null)
+        public static ExportResult Run(ExportProfile profile = null, string outputFolder = null)
         {
             profile ??= ExportSettings.instance.Export;
             outputFolder = string.IsNullOrWhiteSpace(outputFolder) ? profile.OutputFolder : outputFolder;
-            var report = new ExportReport(outputFolder);
+            var report = new ExportResult(outputFolder);
             bool progress = !Application.isBatchMode;
             try
             {
@@ -83,6 +83,15 @@ namespace AssetsDocumentation
                 {
                     report.Error(problem);
                     report.Finish(false, problem, 0);
+                    return report;
+                }
+
+                var starting = new ExportStartingEventArgs(outputFolder);
+                DocumentationEvents.RaiseExportStarting(starting);
+                if (starting.FailureMessage != null)
+                {
+                    report.Error(starting.FailureMessage);
+                    report.Finish(false, $"The export was stopped: {starting.FailureMessage}", 0);
                     return report;
                 }
 
@@ -120,6 +129,7 @@ namespace AssetsDocumentation
                 }
 
                 report.Save();
+                DocumentationEvents.RaiseExportFinished(report);
             }
 
             return report;
@@ -157,7 +167,7 @@ namespace AssetsDocumentation
         }
 
         // 1. The documentation to export, with stale generated sections refreshed, one asset at a time.
-        private static List<AssetPages> Collect(ExportProfile profile, ExportReport report, bool progress)
+        private static List<AssetPages> Collect(ExportProfile profile, ExportResult report, bool progress)
         {
             var assets = new List<AssetPages>();
             List<string> guids = DocumentationStore.GetDocumentedAssets().ToList();
@@ -326,7 +336,7 @@ namespace AssetsDocumentation
         }
 
         // 4. The page's file: front matter, then its Markdown with links rewritten for the site.
-        private static string Compose(Page page, List<Page> pages, ExportProfile profile, string outputPath, Dictionary<string, string> copies, ExportReport report)
+        private static string Compose(Page page, List<Page> pages, ExportProfile profile, string outputPath, Dictionary<string, string> copies, ExportResult report)
         {
             string markdown = page.Generated ? page.Markdown : MarkdownLinks.Rewrite(page.Markdown, (url, isImage) => RewriteLink(url, isImage, page, pages, profile, outputPath, copies, report));
             var text = new StringBuilder("---\n");
@@ -340,7 +350,7 @@ namespace AssetsDocumentation
             return text.ToString();
         }
 
-        private static LinkRewrite RewriteLink(string url, bool isImage, Page page, List<Page> pages, ExportProfile profile, string outputPath, Dictionary<string, string> copies, ExportReport report)
+        private static LinkRewrite RewriteLink(string url, bool isImage, Page page, List<Page> pages, ExportProfile profile, string outputPath, Dictionary<string, string> copies, ExportResult report)
         {
             if (!Link.TryParse(url, out Link link))
             {
@@ -379,7 +389,7 @@ namespace AssetsDocumentation
             }
         }
 
-        private static LinkRewrite CodeLink(Link link, Page page, ExportProfile profile, ExportReport report)
+        private static LinkRewrite CodeLink(Link link, Page page, ExportProfile profile, ExportResult report)
         {
             Type type;
             MemberInfo member = null;
@@ -467,7 +477,7 @@ namespace AssetsDocumentation
         }
 
         // 6. Writes new and changed files, and deletes files the previous export wrote that this one hasn't.
-        private static void Commit(string outputPath, Dictionary<string, string> files, Dictionary<string, string> copies, ExportReport report)
+        private static void Commit(string outputPath, Dictionary<string, string> files, Dictionary<string, string> copies, ExportResult report)
         {
             Directory.CreateDirectory(outputPath);
             string manifestPath = Path.Combine(outputPath, MANIFEST_FILE);
@@ -580,17 +590,7 @@ namespace AssetsDocumentation
                 text.Append("# ").Append(EscapeLabel(entry.Name)).Append("\n\n");
             }
 
-            if (!string.IsNullOrWhiteSpace(entry.Markdown))
-            {
-                text.Append(entry.Markdown.Trim('\n', '\r')).Append("\n\n");
-            }
-
-            foreach (GeneratedSection section in GeneratedSections.Get(entry.Id).Where(s => !string.IsNullOrWhiteSpace(s.Markdown)))
-            {
-                text.Append(section.Markdown.Trim('\n', '\r')).Append("\n\n");
-            }
-
-            return text.ToString();
+            return text.Append(Documentation.Page(entry)).ToString();
         }
 
         private static bool HasContent(DocumentationEntry entry) =>

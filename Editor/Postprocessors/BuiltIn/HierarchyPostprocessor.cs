@@ -12,7 +12,7 @@ namespace AssetsDocumentation
     /// around a prefab or a part of a scene.
     /// </summary>
     [Serializable]
-    internal sealed class HierarchyPostprocessor : BuiltInPostprocessor
+    public sealed class HierarchyPostprocessor : BuiltInPostprocessor
     {
         [Tooltip("How many levels to show. 0 shows all of them.")]
         [Min(0)]
@@ -37,7 +37,7 @@ namespace AssetsDocumentation
 
         public override bool AppliesTo(Object target) => target is GameObject gameObject && gameObject.transform.childCount > 0;
 
-        protected override void Write(PostprocessContext context, StringBuilder text)
+        private protected override void Write(PostprocessContext context, StringBuilder text)
         {
             var root = (GameObject)context.Target;
             context.DependsOnPrefabsIn(root);
