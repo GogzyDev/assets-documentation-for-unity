@@ -1,7 +1,22 @@
-# Assets Documentation for Unity
+<h1 align="center">Assets Documentation for Unity</h1>
 
-Write Markdown documentation for your Unity project's assets, folders, scenes and prefabs, and the objects inside
-them, and read it in the editor where the asset is.
+<p align="center">
+  Write Markdown documentation for your Unity project's assets, folders, scenes and prefabs, and the objects inside
+  them, and read it in the editor where the asset is.
+</p>
+
+<p align="center">
+  <a href="https://openupm.com/packages/com.gogzydev.assets-documentation/"><img alt="OpenUPM" src="https://img.shields.io/npm/v/com.gogzydev.assets-documentation?label=openupm&registry_uri=https://package.openupm.com"></a>
+  <img alt="Unity 6.6+" src="https://img.shields.io/badge/unity-6.6%2B-blue">
+  <a href="https://github.com/GogzyDev/assets-documentation-for-unity/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/GogzyDev/assets-documentation-for-unity/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/GogzyDev/assets-documentation-for-unity/blob/main/LICENSE.md"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-green"></a>
+</p>
+
+<p align="center">
+  <a href="https://gogzydev.github.io/assets-documentation-for-unity/"><b>Documentation</b></a> ·
+  <a href="#install">Install</a> ·
+  <a href="https://github.com/GogzyDev/assets-documentation-for-unity/blob/main/Packages/com.gogzydev.assets-documentation/CHANGELOG.md">Changelog</a>
+</p>
 
 ## Read it without leaving the Inspector
 
